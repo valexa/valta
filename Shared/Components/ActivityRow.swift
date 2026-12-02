@@ -52,16 +52,15 @@ struct ActivityRow: View {
 
             Spacer()
 
-            // Time remaining with progress bar (for non-completed activities)
+            // Time remaining with progress bar, and the overdue warning (non-completed
+            // activities only; both tick live)
             if activity.status != .completed && activity.status != .canceled {
-                TimeRemainingLabel(activity: activity, compact: true, showProgressBar: true)
-            }
-
-            // Overdue indicator
-            if activity.isOverdue {
-                Image(symbol: AppSymbols.exclamationTriangle)
-                    .foregroundColor(theme.destructive)
-                    .font(AppFont.caption)
+                ActivityLiveClock(activity: activity) { date in
+                    HStack(spacing: AppSpacing.md) {
+                        TimeRemainingLabel(activity: activity, compact: true, showProgressBar: true)
+                        OverdueIndicator(activity: activity, date: date)
+                    }
+                }
             }
 
             // Time delta for completed activities (shows how much ahead/overrun)

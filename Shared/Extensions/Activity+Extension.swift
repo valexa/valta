@@ -72,38 +72,27 @@ extension Activity {
 
     // MARK: - Backend Updates
 
-    /// Updates this activity in the backend (DataManager)
-    /// - Parameter mutation: Closure to modify the activity
+    /// Updates this activity in the backend (DataManager).
+    ///
+    /// The change shows immediately and is saved in the background through the
+    /// conflict-safe write queue. `self.status` (what the user saw) is the precondition:
+    /// if someone else changed the activity's status first, this change is rejected and
+    /// surfaced to the user instead of overwriting theirs.
+    ///
+    /// - Parameters:
+    ///   - notification: Push to send once the change is saved. Stored with the queued
+    ///     change, so it is still sent if the save only happens after a relaunch, and never
+    ///     sent for a change that is rejected.
+    ///   - mutation: Closure to modify the activity
+    ///   - onCommit: Called with the saved activity once the server confirms the change
+    ///     (in-memory only: not called if the app quits first).
     @MainActor
-    func updateInBackend(_ mutation: (inout Activity) -> Void) {
-        let dataManager = DataManager.shared
-
-        // Find the team containing this activity
-        guard let teamIndex = dataManager.teams.findTeamIndex(containingActivityId: self.id) else {
-            print("Error: Could not find team for activity \(self.name)")
-            return
-        }
-
-        // Find the activity index
-        guard let activityIndex = dataManager.teams[teamIndex].activities.findActivityIndex(byId: self.id) else {
-            print("Error: Could not find activity \(self.name) in team")
-            return
-        }
-
-        // Apply mutation
-        mutation(&dataManager.teams[teamIndex].activities[activityIndex])
-
-        // Track the mutated activity for conflict merge
-        let mutatedActivity = dataManager.teams[teamIndex].activities[activityIndex]
-        dataManager.pendingMutations.append(mutatedActivity)
-
-        // Notify observers immediately
-        dataManager.notifyTeamsChanged()
-
-        // Sync
-        Task {
-            await dataManager.syncActivities()
-        }
+    func updateInBackend(
+        notifying notification: CommitNotification? = nil,
+        _ mutation: (inout Activity) -> Void,
+        onCommit: ((Activity) -> Void)? = nil
+    ) {
+        DataManager.shared.updateActivity(self, notification: notification, mutation: mutation, onCommit: onCommit)
     }
 
 }

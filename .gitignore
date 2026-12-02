@@ -62,3 +62,8 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 build_log.txt
 GoogleService-Info.plist
+
+# Firebase CLI / emulator debug logs
+firebase-debug.log
+firebase-debug.*.log
+ui-debug.log

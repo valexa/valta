@@ -55,14 +55,29 @@ struct ActivityTimeCalculator {
 
     /// Returns the time remaining until deadline as a human-readable string
     var timeRemaining: String {
-        let currentDate = now()
-        let remaining = deadline.timeIntervalSince(currentDate)
+        timeRemaining(at: now())
+    }
 
-        if remaining < 0 {
-            return formatOverdue(abs(remaining))
-        } else {
-            return formatRemaining(remaining)
+    /// Time remaining label evaluated at a specific instant.
+    ///
+    /// - Under one minute either side of the deadline a live seconds countdown is shown
+    ///   ("45s left", "Overdue by 12s"); the deadline second itself reads "Due now".
+    /// - Otherwise compound units are used ("1h 59m left", "Overdue by 2d 3h").
+    /// - Remaining time is rounded *up* to the second (never claims less time than is left);
+    ///   overdue time is rounded *down* (never claims more overdue than it is).
+    func timeRemaining(at date: Date) -> String {
+        let remaining = deadline.timeIntervalSince(date)
+
+        if remaining > 0 {
+            let seconds = Int(remaining.rounded(.up))
+            return "\(Self.formatCountdown(seconds)) left"
         }
+
+        let overdueSeconds = Int((-remaining).rounded(.down))
+        if overdueSeconds == 0 {
+            return "Due now"
+        }
+        return "Overdue by \(Self.formatCountdown(overdueSeconds))"
     }
 
     /// Raw time interval remaining (negative if overdue)
@@ -74,7 +89,12 @@ struct ActivityTimeCalculator {
 
     /// Whether the activity is past its deadline and not completed/canceled
     var isOverdue: Bool {
-        deadline < now() && status != .completed && status != .canceled
+        isOverdue(at: now())
+    }
+
+    /// Overdue state evaluated at a specific instant (use the same instant as `timeRemaining(at:)`).
+    func isOverdue(at date: Date) -> Bool {
+        deadline < date && status != .completed && status != .canceled
     }
 
     // MARK: - Progress Calculations
@@ -89,9 +109,12 @@ struct ActivityTimeCalculator {
     /// - Uses `startedAt` as reference if activity has been started
     /// - Falls back to `createdAt` for pending activities
     var timeProgress: Double {
-        let currentDate = now()
+        timeProgress(at: now())
+    }
+
+    func timeProgress(at date: Date) -> Double {
         let totalDuration = deadline.timeIntervalSince(progressStartDate)
-        let elapsed = currentDate.timeIntervalSince(progressStartDate)
+        let elapsed = date.timeIntervalSince(progressStartDate)
 
         guard totalDuration > 0 else { return 1.0 }
 
@@ -101,7 +124,11 @@ struct ActivityTimeCalculator {
 
     /// Time remaining as a percentage (1.0 = full time left, 0.0 = deadline reached)
     var timeRemainingProgress: Double {
-        max(1.0 - timeProgress, 0.0)
+        timeRemainingProgress(at: now())
+    }
+
+    func timeRemainingProgress(at date: Date) -> Double {
+        max(1.0 - timeProgress(at: date), 0.0)
     }
 
     // MARK: - Completion Time Delta
@@ -142,8 +169,10 @@ struct ActivityTimeCalculator {
 
     /// Duration in current status (live for running activities)
     var currentStatusDuration: TimeInterval {
-        let currentDate = now()
+        currentStatusDuration(at: now())
+    }
 
+    func currentStatusDuration(at currentDate: Date) -> TimeInterval {
         switch status {
         case .teamMemberPending:
             // Time waiting since created
@@ -172,17 +201,49 @@ struct ActivityTimeCalculator {
 
     /// Formatted current status duration (e.g., "2h 15m", "3d 4h")
     var currentStatusDurationFormatted: String {
-        formatDuration(currentStatusDuration)
+        currentStatusDurationFormatted(at: now())
     }
 
-    // MARK: - Private Formatting Helpers
+    func currentStatusDurationFormatted(at date: Date) -> String {
+        formatDuration(currentStatusDuration(at: date))
+    }
+
+    // MARK: - Formatting Helpers
+
+    /// Formats a whole number of seconds for countdown labels.
+    /// - < 60s: "45s"
+    /// - < 1h: "12m"
+    /// - < 1d: "1h 59m" ("1h" when minutes are zero)
+    /// - ≥ 1d: "2d 3h" ("2d" when hours are zero)
+    static func formatCountdown(_ totalSeconds: Int) -> String {
+        let seconds = max(totalSeconds, 0)
+        if seconds < 60 {
+            return "\(seconds)s"
+        }
+
+        let days = seconds / 86400
+        let hours = (seconds % 86400) / 3600
+        let minutes = (seconds % 3600) / 60
+
+        if days > 0 {
+            return hours > 0 ? "\(days)d \(hours)h" : "\(days)d"
+        }
+        if hours > 0 {
+            return minutes > 0 ? "\(hours)h \(minutes)m" : "\(hours)h"
+        }
+        return "\(minutes)m"
+    }
 
     private func formatDuration(_ interval: TimeInterval) -> String {
-        let absSeconds = abs(interval)
+        let totalSeconds = Int(abs(interval).rounded(.down))
 
-        let days = Int(absSeconds / 86400)
-        let hours = Int((absSeconds.truncatingRemainder(dividingBy: 86400)) / 3600)
-        let minutes = Int((absSeconds.truncatingRemainder(dividingBy: 3600)) / 60)
+        if totalSeconds < 60 {
+            return "\(totalSeconds)s"
+        }
+
+        let days = totalSeconds / 86400
+        let hours = (totalSeconds % 86400) / 3600
+        let minutes = (totalSeconds % 3600) / 60
 
         if days > 0 {
             return "\(days)d \(hours)h"
@@ -193,34 +254,25 @@ struct ActivityTimeCalculator {
         }
     }
 
-    private func formatOverdue(_ interval: TimeInterval) -> String {
-        if interval < 3600 {
-            return "Overdue by \(Int(interval / 60))m"
-        } else if interval < 86400 {
-            return "Overdue by \(Int(interval / 3600))h"
-        } else {
-            return "Overdue by \(Int(interval / 86400))d"
-        }
-    }
-
-    private func formatRemaining(_ interval: TimeInterval) -> String {
-        if interval < 3600 {
-            return "\(Int(interval / 60))m left"
-        } else if interval < 86400 {
-            return "\(Int(interval / 3600))h left"
-        } else {
-            return "\(Int(interval / 86400))d left"
-        }
-    }
-
+    /// Formats a completion delta. Positive delta = completed before deadline ("-"),
+    /// negative = after deadline ("+"). Exactly on the deadline (to the second) is "0s".
     private func formatDelta(_ delta: TimeInterval) -> String {
-        let absSeconds = abs(delta)
+        let totalSeconds = Int(abs(delta).rounded(.down))
 
-        let days = Int(absSeconds / 86400)
-        let hours = Int((absSeconds.truncatingRemainder(dividingBy: 86400)) / 3600)
-        let minutes = Int((absSeconds.truncatingRemainder(dividingBy: 3600)) / 60)
+        if totalSeconds == 0 {
+            return "0s"
+        }
 
-        let sign = delta >= 0 ? "-" : "+"
+        let sign = delta > 0 ? "-" : "+"
+
+        if totalSeconds < 60 {
+            return "\(sign)\(totalSeconds)s"
+        }
+
+        let days = totalSeconds / 86400
+        let hours = (totalSeconds % 86400) / 3600
+        let minutes = (totalSeconds % 3600) / 60
+
         return "\(sign)\(days)d \(hours)h \(minutes)m"
     }
 }

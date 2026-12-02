@@ -20,16 +20,15 @@ struct ManagerActivityRow: View {
         VStack(alignment: .leading, spacing: 0) {
             // Main content
             HStack(alignment: .top, spacing: AppSpacing.xl) {
-                // Priority indicator
-                VStack {
-                    PriorityBadge(priority: activity.priority)
+                // Priority indicator, with the overdue warning under it (ticks live)
+                ActivityLiveClock(activity: activity) { date in
+                    VStack {
+                        PriorityBadge(priority: activity.priority)
 
-                    // Overdue indicator (only for active activities)
-                    if activity.isOverdue && activity.status != .completed && activity.status != .canceled {
-                        Image(symbol: AppSymbols.exclamationTriangle)
-                            .foregroundColor(AppColors.destructive)
-                            .font(AppFont.bodyStandard)
-                            .padding(.top, AppSpacing.xxs)
+                        if activity.isOverdue(at: date) {
+                            OverdueIndicator(activity: activity, date: date, font: AppFont.bodyStandard)
+                                .padding(.top, AppSpacing.xxs)
+                        }
                     }
                 }
 

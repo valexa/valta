@@ -13,16 +13,16 @@ import Firebase
 @MainActor
 final class AppOrchestrator {
     static let shared = AppOrchestrator()
-    
+
     private(set) var isFirebaseReady = false
-    
+
     private init() {}
-    
+
     /// Configures Firebase and signals readiness.
     /// MUST be called once from AppDelegate.applicationDidFinishLaunching.
     func configureFirebase() {
         guard !isFirebaseReady else { return }
-        
+
         print("🚀 AppOrchestrator: Configuring Firebase...")
         FirebaseApp.configure()
         isFirebaseReady = true

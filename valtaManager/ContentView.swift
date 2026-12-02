@@ -20,6 +20,10 @@ struct ContentView: View {
                 ManagerOnboardingView()
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            // Save state: never let a failed or rejected write go unnoticed
+            SyncStatusBanner()
+        }
         .environment(appState)
         .onChange(of: appState.managerPendingActivities.count) { _, newCount in
             updateDockBadge(count: newCount)

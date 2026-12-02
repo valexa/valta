@@ -10,28 +10,103 @@
 
 import SwiftUI
 
+// MARK: - Live Clock
+
+/// Re-renders its content every second for activities that are still active, so countdowns
+/// tick without waiting for the periodic data refresh. Completed/canceled activities are
+/// static and render once.
+struct ActivityLiveClock<Content: View>: View {
+    let activity: Activity
+    @ViewBuilder let content: (Date) -> Content
+
+    private var isActive: Bool {
+        activity.status != .completed && activity.status != .canceled
+    }
+
+    var body: some View {
+        if isActive {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                content(context.date)
+            }
+        } else {
+            content(Date())
+        }
+    }
+}
+
 // MARK: - Time Remaining Label
 
 struct TimeRemainingLabel: View {
-    @Environment(\.theme) private var theme
-
     let activity: Activity
     var compact: Bool = false
     var showProgressBar: Bool = false
 
     var body: some View {
+        ActivityLiveClock(activity: activity) { date in
+            TimeRemainingLabelContent(
+                activity: activity,
+                date: date,
+                compact: compact,
+                showProgressBar: showProgressBar
+            )
+        }
+    }
+}
+
+private struct TimeRemainingLabelContent: View {
+    @Environment(\.theme) private var theme
+
+    let activity: Activity
+    let date: Date
+    let compact: Bool
+    let showProgressBar: Bool
+
+    var body: some View {
+        // Label, colour and progress all evaluated at the same instant so they always agree.
+        let isOverdue = activity.isOverdue(at: date)
+
         HStack(spacing: AppSpacing.xs) {
             HStack(spacing: AppSpacing.xxs) {
                 Image(symbol: AppSymbols.clock)
                     .font(AppFont.caption)
-                Text(activity.timeRemaining)
-                    .font(activity.isOverdue ? AppFont.bodyStandardSemibold : AppFont.bodySmall)
+                Text(activity.timeRemaining(at: date))
+                    .font(isOverdue ? AppFont.bodyStandardSemibold : AppFont.bodySmall)
+                    .monospacedDigit()
             }
-            .foregroundColor(activity.isOverdue ? theme.destructive : .secondary)
+            .foregroundColor(isOverdue ? theme.destructive : .secondary)
 
             if showProgressBar && activity.status != .completed && activity.status != .canceled {
-                TimeProgressBar(activity: activity, height: compact ? 3 : 4, width: compact ? 40 : 50)
+                TimeProgressBarContent(
+                    activity: activity,
+                    date: date,
+                    height: compact ? 3 : 4,
+                    width: compact ? 40 : 50
+                )
             }
+        }
+    }
+}
+
+// MARK: - Overdue Indicator
+
+/// Warning triangle shown while an active activity is past its deadline. Ticks live.
+/// Warning icon shown while an activity is overdue at `date`.
+///
+/// Renders nothing otherwise (no placeholder), so stacks add no spacing for it. It does not
+/// tick by itself: place it inside the caller's `ActivityLiveClock` so it appears the moment
+/// the deadline passes.
+struct OverdueIndicator: View {
+    @Environment(\.theme) private var theme
+
+    let activity: Activity
+    let date: Date
+    var font: Font = AppFont.caption
+
+    var body: some View {
+        if activity.isOverdue(at: date) {
+            Image(symbol: AppSymbols.exclamationTriangle)
+                .foregroundColor(theme.destructive)
+                .font(font)
         }
     }
 }
@@ -39,15 +114,31 @@ struct TimeRemainingLabel: View {
 // MARK: - Time Progress Bar
 
 struct TimeProgressBar: View {
-    @Environment(\.theme) private var theme
-
     let activity: Activity
     var height: CGFloat = 4
     var width: CGFloat = 60
 
+    var body: some View {
+        ActivityLiveClock(activity: activity) { date in
+            TimeProgressBarContent(activity: activity, date: date, height: height, width: width)
+        }
+    }
+}
+
+private struct TimeProgressBarContent: View {
+    @Environment(\.theme) private var theme
+
+    let activity: Activity
+    let date: Date
+    let height: CGFloat
+    let width: CGFloat
+
+    private var remaining: Double {
+        activity.timeRemainingProgress(at: date)
+    }
+
     private var progressColor: Color {
-        let remaining = activity.timeRemainingProgress
-        if remaining <= 0 || activity.isOverdue {
+        if remaining <= 0 || activity.isOverdue(at: date) {
             return theme.destructive
         } else if remaining < 0.25 {
             return theme.warning  // Orange - urgent
@@ -68,7 +159,7 @@ struct TimeProgressBar: View {
                 // Progress fill
                 Capsule()
                     .fill(progressColor.gradient)
-                    .frame(width: max(geometry.size.width * activity.timeRemainingProgress, 0))
+                    .frame(width: max(geometry.size.width * remaining, 0))
             }
         }
         .frame(width: width, height: height)

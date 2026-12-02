@@ -260,3 +260,42 @@ enum NotificationError: LocalizedError, Equatable {
         }
     }
 }
+
+// MARK: - Commit notifications
+
+extension NotificationSender: CommitNotifying {
+    /// Sends the push for a change that DataManager has confirmed saved (including changes
+    /// queued before a relaunch and saved afterwards).
+    func send(_ notification: CommitNotification, for activity: Activity, managerName: String) {
+        Task {
+            do {
+                switch notification {
+                case .activityAssigned:
+                    try await sendActivityAssignedNotification(
+                        activity: activity,
+                        assignedTo: activity.assignedMember,
+                        managerName: managerName
+                    )
+                case .activityStarted:
+                    try await sendActivityStartedNotification(activity: activity, managerEmail: activity.managerEmail)
+                case .completionRequested:
+                    try await sendCompletionRequestedNotification(activity: activity)
+                case .activityApproved:
+                    try await sendActivityApprovedNotification(
+                        activity: activity,
+                        managerName: managerName,
+                        recipientEmail: activity.assignedMember.email
+                    )
+                case .activityRejected:
+                    try await sendActivityRejectedNotification(
+                        activity: activity,
+                        managerName: managerName,
+                        recipientEmail: activity.assignedMember.email
+                    )
+                }
+            } catch {
+                print("⚠️ Failed to send \(notification.rawValue) notification: \(error.localizedDescription)")
+            }
+        }
+    }
+}

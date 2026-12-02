@@ -335,4 +335,80 @@ struct CSVServiceTests {
         let noActivities = csvService.parseActivities(csvString: invalidCSV, teamMembers: mockMembers)
         #expect(noActivities.isEmpty, "Should skip rows with less than 9 columns")
     }
+
+    // MARK: - Robustness (data must never be dropped)
+
+    @Test func testMultilineQuotedDescriptionRoundTrip() {
+        let activity = Activity(
+            name: "Multi, line",
+            description: "First line\nSecond line, with comma\n\n\"Quoted\" third",
+            assignedMember: mockMembers[0],
+            priority: .p1,
+            status: .running,
+            deadline: Date(timeIntervalSince1970: 1_733_356_800)
+        )
+
+        let csv = csvService.serializeActivities([activity])
+        let parsed = csvService.parseActivitiesPreservingRows(csvString: csv, teamMembers: mockMembers)
+
+        #expect(parsed.activities.count == 1)
+        #expect(parsed.activities.first?.description == activity.description)
+        #expect(parsed.activities.first?.name == "Multi, line")
+        #expect(parsed.passthroughRows.isEmpty)
+    }
+
+    @Test func testCRLFLineEndings() {
+        let csvString = "id,name,description,memberName,priority,status,outcome,createdAt,deadline\r\n"
+            + "96D53C78-1234-4567-8901-234567890001,A,D,Vlad Alexa,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z\r\n"
+            + "96D53C78-1234-4567-8901-234567890002,B,D,Vlad Alexa,p1,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z\r\n"
+
+        let activities = csvService.parseActivities(csvString: csvString, teamMembers: mockMembers)
+        #expect(activities.map(\.name) == ["A", "B"])
+    }
+
+    @Test func testLegacyDateFormatIsParsed() {
+        let csvString = """
+        id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt
+        96D53C78-1234-4567-8901-234567890001,Legacy,D,Vlad Alexa,p2,Running,,2026-01-17 08:46:13 +0000,2026-01-19 10:19:13 +0000,2026-01-17T09:46:13Z
+        """
+
+        let parsed = csvService.parseActivitiesPreservingRows(csvString: csvString, teamMembers: mockMembers)
+        #expect(parsed.activities.count == 1)
+        #expect(parsed.passthroughRows.isEmpty)
+        #expect(parsed.activities.first?.createdAt == Date(timeIntervalSince1970: 1_768_639_573))
+    }
+
+    @Test func testUnparseableRowsArePassedThroughUnchanged() {
+        let csvString = """
+        id,name,description,memberName,priority,status,outcome,createdAt,deadline
+        96D53C78-1234-4567-8901-234567890001,Good,D,Vlad Alexa,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        96D53C78-1234-4567-8901-234567890002,Unknown member,D,Nobody,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        96D53C78-1234-4567-8901-234567890003,Bad date,D,Vlad Alexa,p0,Running,,yesterday,2025-12-04T22:00:00Z
+        not-a-uuid,Bad id,D,Vlad Alexa,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        96D53C78-1234-4567-8901-234567890004,Future status,D,Vlad Alexa,p0,Blocked,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        96D53C78-1234-4567-8901-234567890005,Short row
+        """
+
+        let parsed = csvService.parseActivitiesPreservingRows(csvString: csvString, teamMembers: mockMembers)
+        #expect(parsed.activities.map(\.name) == ["Good"])
+        #expect(parsed.passthroughRows.count == 5)
+
+        // Writing back keeps every row, unchanged
+        let written = csvService.serializeActivities(parsed.activities, passthroughRows: parsed.passthroughRows)
+        let reparsed = csvService.parseActivitiesPreservingRows(csvString: written, teamMembers: mockMembers)
+        #expect(reparsed.activities.map(\.name) == ["Good"])
+        #expect(reparsed.passthroughRows == parsed.passthroughRows)
+    }
+
+    @Test func testDuplicateIdKeepsFirstAndPreservesSecond() {
+        let csvString = """
+        id,name,description,memberName,priority,status,outcome,createdAt,deadline
+        96D53C78-1234-4567-8901-234567890001,First,D,Vlad Alexa,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        96D53C78-1234-4567-8901-234567890001,Second,D,Vlad Alexa,p0,Running,,2025-12-04T20:00:00Z,2025-12-04T22:00:00Z
+        """
+
+        let parsed = csvService.parseActivitiesPreservingRows(csvString: csvString, teamMembers: mockMembers)
+        #expect(parsed.activities.map(\.name) == ["First"])
+        #expect(parsed.passthroughRows.count == 1)
+    }
 }

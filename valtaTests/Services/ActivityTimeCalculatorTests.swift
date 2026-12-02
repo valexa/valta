@@ -441,6 +441,6 @@ struct ActivityTimeCalculatorTests {
         )
         calculator.now = { self.fixedNow }
 
-        #expect(calculator.currentStatusDurationFormatted == "0m")
+        #expect(calculator.currentStatusDurationFormatted == "30s")
     }
 }

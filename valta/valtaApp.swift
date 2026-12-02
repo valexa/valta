@@ -26,40 +26,44 @@ struct valtaApp: App {
         WindowGroup {
             Group {
                 if orchestrator.isFirebaseReady {
-                    ContentView()
-                        .focusEffectDisabled()
-                        .environment(dataManager)
-                        .environment(authService)
-                        .environment(notificationService)
-                        .task {
-                            // Clear dock badge immediately on launch (reset any stale notification-set badges)
-                            #if os(macOS)
-                            NSApplication.shared.dockTile.badgeLabel = nil
-                            #endif
+                    // Locks the app while a required (critical) update is available.
+                    // Team member app only; the manager app is not gated.
+                    RequiredUpdateGate {
+                        ContentView()
+                            .focusEffectDisabled()
+                            .environment(dataManager)
+                            .environment(authService)
+                            .environment(notificationService)
+                            .task {
+                                // Clear dock badge immediately on launch (reset any stale notification-set badges)
+                                #if os(macOS)
+                                NSApplication.shared.dockTile.badgeLabel = nil
+                                #endif
 
-                            do {
-                                try await authService.signInAnonymously()
-                                await dataManager.loadData()
-
-                                // Request notification permissions and register for remote notifications
-                                let granted = await notificationService.requestNotificationPermission()
-                                if granted {
-                                    print("✅ Notification permissions granted")
-                                } else {
-                                    print("⚠️ Notification permissions denied")
-                                }
-
-                                // Start periodic refresh every 60 seconds
-                                while true {
-                                    try await Task.sleep(nanoseconds: 60 * 1_000_000_000) // 60 seconds
+                                do {
+                                    try await authService.signInAnonymously()
                                     await dataManager.loadData()
+
+                                    // Request notification permissions and register for remote notifications
+                                    let granted = await notificationService.requestNotificationPermission()
+                                    if granted {
+                                        print("✅ Notification permissions granted")
+                                    } else {
+                                        print("⚠️ Notification permissions denied")
+                                    }
+
+                                    // Start periodic refresh every 60 seconds
+                                    while true {
+                                        try await Task.sleep(nanoseconds: 60 * 1_000_000_000) // 60 seconds
+                                        await dataManager.loadData()
+                                    }
+                                } catch is CancellationError {
+                                    print("loadData Task cancelled")
+                                } catch {
+                                    print("Authentication error: \(error.localizedDescription)")
                                 }
-                            } catch is CancellationError {
-                                print("loadData Task cancelled")
-                            } catch {
-                                print("Authentication error: \(error.localizedDescription)")
                             }
-                        }
+                    }
                 } else {
                     // Premium loading state during critical Firebase initialization
                     ZStack {

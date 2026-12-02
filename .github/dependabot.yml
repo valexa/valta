@@ -1,0 +1,26 @@
+# Dependabot configuration
+# https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Only the Cloud Functions (functions/, npm) are covered. The Mac apps use Swift
+# Package Manager through the Xcode project, which Dependabot does not update.
+#
+# Goal: one grouped PR for security fixes instead of one PR per transitive package.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /functions
+    schedule:
+      interval: monthly
+    # 0 = no routine version-bump PRs. Security update PRs are not affected by this limit.
+    open-pull-requests-limit: 0
+    groups:
+      functions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    labels:
+      - dependencies
+      - javascript
+    commit-message:
+      prefix: "functions"

@@ -61,6 +61,9 @@ struct ActivitiesTab: View {
 
             return matchesSearch && matchesStats && matchesPriority && matchesOutcome && matchesMember
         }
+        // Newest first, so a just-created activity shows at the top (the file keeps creation
+        // order, oldest first, which would put it at the bottom of long lists).
+        .sorted { $0.createdAt > $1.createdAt }
     }
 
     var body: some View {

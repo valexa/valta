@@ -28,7 +28,8 @@ struct TeamMemberAppStateTests {
         UserDefaults.standard.removeObject(forKey: TeamMemberAppState.selectedMemberEmailKey)
 
         // Reset DataManager state
-        DataManager.shared.teams = []
+        DataManager.shared.autoFlush = false
+        DataManager.shared.seed(teams: [])
     }
 
     // MARK: - Initial State Tests
@@ -53,8 +54,7 @@ struct TeamMemberAppStateTests {
         let bobActivity = TestDataFactory.makeActivity(assignedMember: bob, status: .teamMemberPending)
 
         let team = TestDataFactory.makeTeam(members: [alice, bob], activities: [aliceActivity, bobActivity])
-        DataManager.shared.teams = [team]
-        DataManager.shared.notifyTeamsChanged()
+        DataManager.shared.seed(teams: [team])
 
         // Select Alice
         appState.selectMember(alice)
@@ -84,8 +84,7 @@ struct TeamMemberAppStateTests {
             pendingTeamMember: 1,
             pendingManager: 1
         )
-        DataManager.shared.teams = [team]
-        DataManager.shared.notifyTeamsChanged()
+        DataManager.shared.seed(teams: [team])
 
         #expect(appState.myActivities.teamMemberPending.count == 1)
         #expect(appState.myActivities.running.count == 1)
@@ -101,8 +100,7 @@ struct TeamMemberAppStateTests {
         appState.selectMember(alice)
 
         let team = TestDataFactory.makeTeamWithCounts(member: alice, running: 1)
-        DataManager.shared.teams = [team]
-        DataManager.shared.notifyTeamsChanged()
+        DataManager.shared.seed(teams: [team])
 
         #expect(appState.myActiveCount == 1)
         #expect(appState.teamActiveCount == 1) // Team count includes my count
@@ -118,8 +116,7 @@ struct TeamMemberAppStateTests {
         let activity = TestDataFactory.makeActivity(assignedMember: alice, status: .teamMemberPending)
         let team = TestDataFactory.makeTeam(members: [alice], activities: [activity])
 
-        DataManager.shared.teams = [team]
-        DataManager.shared.notifyTeamsChanged()
+        DataManager.shared.seed(teams: [team])
 
         // Act
         appState.startActivity(activity)
@@ -143,8 +140,7 @@ struct TeamMemberAppStateTests {
         let activity = TestDataFactory.makeActivity(assignedMember: alice, status: .running)
         let team = TestDataFactory.makeTeam(members: [alice], activities: [activity])
 
-        DataManager.shared.teams = [team]
-        DataManager.shared.notifyTeamsChanged()
+        DataManager.shared.seed(teams: [team])
 
         // Act
         appState.requestReview(activity)
@@ -204,7 +200,7 @@ struct TeamMemberAppStateTests {
 
         // Now simulate a fresh app launch: set up teams, create new AppState
         let team = TestDataFactory.makeTeam(members: [alice], activities: [])
-        DataManager.shared.teams = [team]
+        DataManager.shared.seed(teams: [team])
 
         // Create a "fresh" AppState - it should restore from UserDefaults when teams change
         let appState2 = TeamMemberAppState()
@@ -228,7 +224,7 @@ struct TeamMemberAppStateTests {
         // Set up teams without the saved email
         let bob = TestDataFactory.makeMember(name: "Bob")
         let team = TestDataFactory.makeTeam(members: [bob], activities: [])
-        DataManager.shared.teams = [team]
+        DataManager.shared.seed(teams: [team])
 
         // Create app state and manually trigger restoration
         let appState = TeamMemberAppState()
@@ -251,7 +247,7 @@ struct TeamMemberAppStateTests {
         let bob = TestDataFactory.makeMember(name: "Bob")
         let team1 = TestDataFactory.makeTeam(members: [bob], activities: [])
         let team2 = TestDataFactory.makeTeam(members: [alice], activities: [])
-        DataManager.shared.teams = [team1, team2]
+        DataManager.shared.seed(teams: [team1, team2])
 
         // Create app state and manually trigger restoration
         let appState = TeamMemberAppState()

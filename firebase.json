@@ -27,5 +27,8 @@
         "supportEmail": "valexa@gmail.com"
       }
     }
+  },
+  "storage": {
+    "rules": "storage.rules"
   }
 }

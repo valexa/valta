@@ -1,0 +1,826 @@
+-------------------------------------
+Translated Report (Full Report Below)
+-------------------------------------
+Process:             valtaManager [6203]
+Path:                /private/var/folders/*/valtaManager.app/Contents/MacOS/valtaManager
+Identifier:          com.valexa.valtaManager
+Version:             1.4 (14)
+Code Type:           ARM-64 (Native)
+Role:                Foreground
+Parent Process:      launchd [1]
+Coalition:           com.valexa.valtaManager [6102]
+User ID:             1118677502
+
+Date/Time:           2026-04-24 12:17:16.4776 +0100
+Launch Time:         2026-04-24 12:17:12.2051 +0100
+Hardware Model:      MacBookPro18,1
+OS Version:          macOS 26.4 (25E246)
+Release Type:        User
+
+Crash Reporter Key:  3EA4F728-38CE-A0FC-41DF-6CC566A87D85
+Incident Identifier: 51DC4E78-320A-45BE-90DF-E9B03E297C6A
+
+Time Awake Since Boot: 3400 seconds
+
+System Integrity Protection: enabled
+
+Triggered by Thread: 0, Dispatch Queue: com.apple.main-thread
+
+Exception Type:    EXC_BREAKPOINT (SIGTRAP)
+Exception Codes:   0x0000000000000001, 0x000000019fe7fcc8
+
+Termination Reason:  Namespace SIGNAL, Code 5, Trace/BPT trap: 5
+Terminating Process: exc handler [6203]
+
+
+Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+0   libswiftCore.dylib            	       0x19fe7fcc8 _assertionFailure(_:_:file:line:flags:) + 172
+1   valtaManager                  	       0x100fa4a8c 0x100eb8000 + 969356
+2   valtaManager                  	       0x100f13c58 0x100eb8000 + 375896
+3   valtaManager                  	       0x100f124a1 0x100eb8000 + 369825
+4   valtaManager                  	       0x100ed37a9 0x100eb8000 + 112553
+5   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+6   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+7   SwiftUI                       	       0x1c17e7971 <deduplicated_symbol> + 1
+8   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+9   libswift_Concurrency.dylib    	       0x290762ec5 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) + 1
+
+Thread 1:
+
+Thread 2:
+
+Thread 3:
+
+Thread 4:
+
+Thread 5:: com.apple.NSEventThread
+0   libsystem_kernel.dylib        	       0x18c64fc34 mach_msg2_trap + 8
+1   libsystem_kernel.dylib        	       0x18c662574 mach_msg2_internal + 76
+2   libsystem_kernel.dylib        	       0x18c6589c0 mach_msg_overwrite + 480
+3   libsystem_kernel.dylib        	       0x18c64ffc0 mach_msg + 24
+4   SkyLight                      	       0x192e80920 CGSSnarfAndDispatchDatagrams + 168
+5   SkyLight                      	       0x192ff941c SLSGetNextEventRecordInternal + 296
+6   SkyLight                      	       0x192f737c0 SLEventCreateNextEvent + 20
+7   HIToolbox                     	       0x19951efbc PullEventsFromWindowServerOnConnection(unsigned int, unsigned char, __CFMachPortBoost*) + 320
+8   HIToolbox                     	       0x19951c248 MessageHandler(__CFMachPort*, void*, long, void*) + 60
+9   CoreFoundation                	       0x18c77be14 __CFMachPortPerform + 240
+10  CoreFoundation                	       0x18c751138 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ + 60
+11  CoreFoundation                	       0x18c751060 __CFRunLoopDoSource1 + 504
+12  CoreFoundation                	       0x18c74fa28 __CFRunLoopRun + 2168
+13  CoreFoundation                	       0x18c821be0 _CFRunLoopRunSpecificWithOptions + 532
+14  AppKit                        	       0x190c9cc64 _NSEventThread + 184
+15  libsystem_pthread.dylib       	       0x18c693c58 _pthread_start + 136
+16  libsystem_pthread.dylib       	       0x18c68ec1c thread_start + 8
+
+Thread 6:: CVDisplayLink
+0   libsystem_kernel.dylib        	       0x18c65350c __psynch_cvwait + 8
+1   libsystem_pthread.dylib       	       0x18c694154 _pthread_cond_wait + 1024
+2   CoreVideo                     	       0x197045b44 CVDisplayLink::waitUntil(unsigned long long) + 336
+3   CoreVideo                     	       0x197044c2c CVDisplayLink::runIOThread() + 452
+4   libsystem_pthread.dylib       	       0x18c693c58 _pthread_start + 136
+5   libsystem_pthread.dylib       	       0x18c68ec1c thread_start + 8
+
+
+Thread 0 crashed with ARM Thread State (64-bit):
+    x0: 0x8000000101831b00   x1: 0xffffffffb0000000   x2: 0x0000000000000060   x3: 0xfffff0007fc00000
+    x4: 0x0000000b40096d80   x5: 0x0000000000000013   x6: 0x0000000000000020   x7: 0xfffff0003ffff800
+    x8: 0x0000000000000000   x9: 0x00000000ffbf852f  x10: 0x0000000000000000  x11: 0x0000000000000000
+   x12: 0x0003701b00407ad0  x13: 0x0003600000407400  x14: 0x0000000000007800  x15: 0x0000000000000049
+   x16: 0x952d000b40096d00  x17: 0x0000000036000400  x18: 0x0000000000000000  x19: 0x0000000101a55130
+   x20: 0x0000000101a55130  x21: 0x0000000000000000  x22: 0x000000083b9d2330  x23: 0x0000000000000002
+   x24: 0x00000001f849d9a0  x25: 0x0000000000000000  x26: 0x00000002a5266018  x27: 0x00000002a5266020
+   x28: 0x0000000abbbd27f0   fp: 0x000000016ef45c30   lr: 0x000000019fe7fcc8
+    sp: 0x000000016ef45bb0   pc: 0x000000019fe7fcc8 cpsr: 0x00001000
+   far: 0x0000000000000000  esr: 0xf2000001 (Breakpoint) brk 1
+
+Binary Images:
+       0x100eb8000 -        0x1019a3fff com.valexa.valtaManager (1.4) <980f7098-8f87-3b10-8314-5247ca5e28e4> /private/var/folders/*/valtaManager.app/Contents/MacOS/valtaManager
+       0x101cc0000 -        0x101d13fff org.sparkle-project.Sparkle (2.9.1) <9bf378a2-b4c8-38c0-b033-9eab9dc0fcb6> /private/var/folders/*/valtaManager.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle
+       0x10a9e8000 -        0x10a9f3fff libobjc-trampolines.dylib (*) <a4dd56f1-375a-3540-844b-5e397f0b78b3> /usr/lib/libobjc-trampolines.dylib
+       0x1161a4000 -        0x11692ffff com.apple.AGXMetalG13X (350.38) <95c14223-fa99-3e3d-9570-8e7862d86a54> /System/Library/Extensions/AGXMetalG13X.bundle/Contents/MacOS/AGXMetalG13X
+       0x19fd1f000 -        0x1a02c093f libswiftCore.dylib (*) <fb6ad37d-0f92-3774-ab61-0323db22c111> /usr/lib/swift/libswiftCore.dylib
+       0x1c127c000 -        0x1c29c573f com.apple.SwiftUI (7.4.27) <4600d6f5-77b3-33c5-969c-3b38dfa4169e> /System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI
+       0x290756000 -        0x2907e1095 libswift_Concurrency.dylib (*) <02634765-cb69-3c2b-9cce-10103cbea22a> /usr/lib/swift/libswift_Concurrency.dylib
+               0x0 - 0xffffffffffffffff ??? (*) <00000000-0000-0000-0000-000000000000> ???
+       0x18c64f000 -        0x18c68c28f libsystem_kernel.dylib (*) <51565b39-f595-3e96-a217-fef29815057a> /usr/lib/system/libsystem_kernel.dylib
+       0x192e76000 -        0x19342ab5f com.apple.SkyLight (1.600.0) <ef82be18-450b-33fe-9c68-a2c88144f367> /System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight
+       0x199467000 -        0x19976205f com.apple.HIToolbox (2.1.1) <bcb81496-c81f-3d3e-a617-ccca047989e0> /System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/HIToolbox
+       0x18c6d3000 -        0x18cc30c5f com.apple.CoreFoundation (6.9) <04941709-2330-3bf8-9213-6d33964db448> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+       0x190b42000 -        0x192264abf com.apple.AppKit (6.9) <59e23bd5-d01e-305a-b96f-a5790356049a> /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+       0x18c68d000 -        0x18c699b3b libsystem_pthread.dylib (*) <e7a73008-0c09-31e3-9dd9-0c61652f0e85> /usr/lib/system/libsystem_pthread.dylib
+       0x197042000 -        0x1970c285f com.apple.CoreVideo (1.8) <27ce0ba7-202b-34ac-ba6c-56891ccec5f1> /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+
+External Modification Summary:
+  Calls made by other processes targeting this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by all processes on this machine:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+
+VM Region Summary:
+ReadOnly portion of Libraries: Total=1.9G resident=0K(0%) swapped_out_or_unallocated=1.9G(100%)
+Writable regions: Total=141.2M written=577K(0%) resident=577K(0%) swapped_out=0K(0%) unallocated=140.6M(100%)
+
+                                VIRTUAL   REGION 
+REGION TYPE                        SIZE    COUNT (non-coalesced) 
+===========                     =======  ======= 
+Activity Tracing                   256K        1 
+AttributeGraph Data               1024K        1 
+ColorSync                           16K        1 
+CoreAnimation                      896K       56 
+CoreGraphics                        48K        3 
+Foundation                          16K        1 
+Kernel Alloc Once                   32K        1 
+MALLOC                            61.2M       23 
+MALLOC guard page                 3984K        4 
+Memory Tag 22                     64.0M        1 
+STACK GUARD                       56.1M        7 
+Stack                             11.2M        7 
+VM_ALLOCATE                       2016K       17 
+__AUTH                            6790K      713 
+__AUTH_CONST                      97.0M     1121 
+__CTF                               824        1 
+__DATA                            41.1M     1066 
+__DATA_CONST                      36.1M     1128 
+__DATA_DIRTY                      9740K      945 
+__FONT_DATA                        2352        1 
+__LINKEDIT                       575.8M        5 
+__OBJC_RO                         79.1M        1 
+__OBJC_RW                         2597K        1 
+__TEXT                             1.4G     1152 
+__TPRO_CONST                       128K        2 
+mapped file                      246.0M       33 
+page table in kernel               577K        1 
+shared memory                     1392K       14 
+===========                     =======  ======= 
+TOTAL                              2.6G     6307 
+
+
+-----------
+Full Report
+-----------
+
+{"app_name":"valtaManager","timestamp":"2026-04-24 12:17:17.00 +0100","app_version":"1.4","slice_uuid":"980f7098-8f87-3b10-8314-5247ca5e28e4","build_version":"14","platform":1,"bundleID":"com.valexa.valtaManager","share_with_app_devs":1,"is_first_party":0,"bug_type":"309","os_version":"macOS 26.4 (25E246)","roots_installed":0,"name":"valtaManager","incident_id":"51DC4E78-320A-45BE-90DF-E9B03E297C6A"}
+{
+  "uptime" : 3400,
+  "procRole" : "Foreground",
+  "version" : 2,
+  "userID" : 1118677502,
+  "deployVersion" : 210,
+  "modelCode" : "MacBookPro18,1",
+  "coalitionID" : 6102,
+  "osVersion" : {
+    "train" : "macOS 26.4",
+    "build" : "25E246",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-04-24 12:17:16.4776 +0100",
+  "codeSigningMonitor" : 2,
+  "incident" : "51DC4E78-320A-45BE-90DF-E9B03E297C6A",
+  "pid" : 6203,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "procLaunch" : "2026-04-24 12:17:12.2051 +0100",
+  "procStartAbsTime" : 83038625890,
+  "procExitAbsTime" : 83141095502,
+  "procName" : "valtaManager",
+  "procPath" : "\/private\/var\/folders\/*\/valtaManager.app\/Contents\/MacOS\/valtaManager",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.4","CFBundleVersion":"14","CFBundleIdentifier":"com.valexa.valtaManager"},
+  "storeInfo" : {"deviceIdentifierForVendor":"C9A283B9-7389-5C06-8BC6-956E38A54E06","thirdParty":true},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.valexa.valtaManager",
+  "crashReporterKey" : "3EA4F728-38CE-A0FC-41DF-6CC566A87D85",
+  "appleIntelligenceStatus" : {"state":"available"},
+  "developerMode" : 1,
+  "codeSigningID" : "com.valexa.valtaManager",
+  "codeSigningTeamID" : "6P6BQ65AWN",
+  "codeSigningFlags" : 570520337,
+  "codeSigningValidationCategory" : 6,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"IAAg1MEF+LfpAwC54gMDquMDBKrkAwWq5QMGquYDB6rnAwiqrAIAlA==","atPC":"IAAg1CgAgFKJEoBS6BMAuekHAPlIAIBS6AMAOWAaALAAEDqRYxoA0A=="},
+  "bootSessionUUID" : "3D546525-2A07-4037-B43E-C9F57DC9EF8B",
+  "sip" : "enabled",
+  "exception" : {"codes":"0x0000000000000001, 0x000000019fe7fcc8","rawCodes":[1,6977748168],"type":"EXC_BREAKPOINT","signal":"SIGTRAP"},
+  "termination" : {"flags":0,"code":5,"namespace":"SIGNAL","indicator":"Trace\/BPT trap: 5","byProc":"exc handler","byPid":6203},
+  "os_fault" : {"process":"valtaManager"},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"triggered":true,"id":73740,"threadState":{"x":[{"value":9223372041175112448},{"value":18446744072367374336},{"value":96},{"value":18446726483666796544},{"value":48318999936},{"value":19},{"value":32},{"value":18446726482597246976},{"value":0},{"value":4290741551},{"value":0},{"value":0},{"value":967686200785616},{"value":949978050622464},{"value":30720},{"value":73},{"value":10749247933922241792},{"value":905970688},{"value":0},{"value":4322578736},{"value":4322578736},{"value":0},{"value":35359892272},{"value":2},{"value":8460556704,"symbolLocation":224,"symbol":"_main_thread"},{"value":0},{"value":11360690200,"symbolLocation":0,"symbol":"swift::concurrency::trace::TracingEnabled"},{"value":11360690208,"symbolLocation":0,"symbol":"swift::concurrency::trace::LogsToken"},{"value":46099408880}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6977748168},"cpsr":{"value":4096},"fp":{"value":6156475440},"sp":{"value":6156475312},"esr":{"value":4060086273,"description":"(Breakpoint) brk 1"},"pc":{"value":6977748168,"matchesCrashFrame":1},"far":{"value":0}},"queue":"com.apple.main-thread","frames":[{"imageOffset":1445064,"symbol":"_assertionFailure(_:_:file:line:flags:)","symbolLocation":172,"imageIndex":4},{"imageOffset":969356,"imageIndex":0},{"imageOffset":375896,"imageIndex":0},{"imageOffset":369825,"imageIndex":0},{"imageOffset":112553,"imageIndex":0},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":5683569,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":52933,"symbol":"completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)","symbolLocation":1,"imageIndex":6}]},{"id":73914,"frames":[],"threadState":{"x":[{"value":6157037568},{"value":6923},{"value":6156500992},{"value":0},{"value":409603},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6157037568},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73915,"frames":[],"threadState":{"x":[{"value":6157611008},{"value":5891},{"value":6157074432},{"value":0},{"value":409602},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6157611008},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73916,"frames":[],"threadState":{"x":[{"value":6158184448},{"value":18947},{"value":6157647872},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6158184448},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73918,"frames":[],"threadState":{"x":[{"value":6158757888},{"value":31755},{"value":6158221312},{"value":0},{"value":409602},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6158757888},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73919,"name":"com.apple.NSEventThread","threadState":{"x":[{"value":268451845},{"value":17183031299},{"value":103080465683},{"value":126456722109187},{"value":129351530139163},{"value":126456722096128},{"value":64},{"value":0},{"value":0},{"value":17179869184},{"value":64},{"value":85531},{"value":30117},{"value":0},{"value":29443},{"value":0},{"value":18446744073709551569},{"value":8483857968},{"value":0},{"value":0},{"value":64},{"value":126456722096128},{"value":129351530139163},{"value":126456722109187},{"value":17183031299},{"value":6159322912},{"value":103080465683},{"value":18446744073709550527},{"value":3162115}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6650471796},"cpsr":{"value":4096},"fp":{"value":6159322448},"sp":{"value":6159322368},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650395700},"far":{"value":0}},"frames":[{"imageOffset":3124,"symbol":"mach_msg2_trap","symbolLocation":8,"imageIndex":8},{"imageOffset":79220,"symbol":"mach_msg2_internal","symbolLocation":76,"imageIndex":8},{"imageOffset":39360,"symbol":"mach_msg_overwrite","symbolLocation":480,"imageIndex":8},{"imageOffset":4032,"symbol":"mach_msg","symbolLocation":24,"imageIndex":8},{"imageOffset":43296,"symbol":"CGSSnarfAndDispatchDatagrams","symbolLocation":168,"imageIndex":9},{"imageOffset":1586204,"symbol":"SLSGetNextEventRecordInternal","symbolLocation":296,"imageIndex":9},{"imageOffset":1038272,"symbol":"SLEventCreateNextEvent","symbolLocation":20,"imageIndex":9},{"imageOffset":753596,"symbol":"PullEventsFromWindowServerOnConnection(unsigned int, unsigned char, __CFMachPortBoost*)","symbolLocation":320,"imageIndex":10},{"imageOffset":741960,"symbol":"MessageHandler(__CFMachPort*, void*, long, void*)","symbolLocation":60,"imageIndex":10},{"imageOffset":691732,"symbol":"__CFMachPortPerform","symbolLocation":240,"imageIndex":11},{"imageOffset":516408,"symbol":"__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__","symbolLocation":60,"imageIndex":11},{"imageOffset":516192,"symbol":"__CFRunLoopDoSource1","symbolLocation":504,"imageIndex":11},{"imageOffset":510504,"symbol":"__CFRunLoopRun","symbolLocation":2168,"imageIndex":11},{"imageOffset":1371104,"symbol":"_CFRunLoopRunSpecificWithOptions","symbolLocation":532,"imageIndex":11},{"imageOffset":1420388,"symbol":"_NSEventThread","symbolLocation":184,"imageIndex":12},{"imageOffset":27736,"symbol":"_pthread_start","symbolLocation":136,"imageIndex":13},{"imageOffset":7196,"symbol":"thread_start","symbolLocation":8,"imageIndex":13}]},{"id":73922,"name":"CVDisplayLink","threadState":{"x":[{"value":260},{"value":0},{"value":0},{"value":0},{"value":0},{"value":65704},{"value":0},{"value":15673375},{"value":1},{"value":0},{"value":0},{"value":2},{"value":2},{"value":0},{"value":0},{"value":0},{"value":305},{"value":8483856088},{"value":0},{"value":35334278200},{"value":35334278264},{"value":1},{"value":15673375},{"value":0},{"value":0},{"value":1},{"value":256},{"value":8418110936,"symbolLocation":0,"symbol":"kZeroVideoTime"},{"value":83141195225}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6650675540},"cpsr":{"value":2684358656},"fp":{"value":6159904176},"sp":{"value":6159904032},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650410252},"far":{"value":0}},"frames":[{"imageOffset":17676,"symbol":"__psynch_cvwait","symbolLocation":8,"imageIndex":8},{"imageOffset":29012,"symbol":"_pthread_cond_wait","symbolLocation":1024,"imageIndex":13},{"imageOffset":15172,"symbol":"CVDisplayLink::waitUntil(unsigned long long)","symbolLocation":336,"imageIndex":14},{"imageOffset":11308,"symbol":"CVDisplayLink::runIOThread()","symbolLocation":452,"imageIndex":14},{"imageOffset":27736,"symbol":"_pthread_start","symbolLocation":136,"imageIndex":13},{"imageOffset":7196,"symbol":"thread_start","symbolLocation":8,"imageIndex":13}]}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4310401024,
+    "CFBundleShortVersionString" : "1.4",
+    "CFBundleIdentifier" : "com.valexa.valtaManager",
+    "size" : 11452416,
+    "uuid" : "980f7098-8f87-3b10-8314-5247ca5e28e4",
+    "path" : "\/private\/var\/folders\/*\/valtaManager.app\/Contents\/MacOS\/valtaManager",
+    "name" : "valtaManager",
+    "CFBundleVersion" : "14"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4325113856,
+    "CFBundleShortVersionString" : "2.9.1",
+    "CFBundleIdentifier" : "org.sparkle-project.Sparkle",
+    "size" : 344064,
+    "uuid" : "9bf378a2-b4c8-38c0-b033-9eab9dc0fcb6",
+    "path" : "\/private\/var\/folders\/*\/valtaManager.app\/Contents\/Frameworks\/Sparkle.framework\/Versions\/B\/Sparkle",
+    "name" : "Sparkle",
+    "CFBundleVersion" : "2054"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 4473126912,
+    "size" : 49152,
+    "uuid" : "a4dd56f1-375a-3540-844b-5e397f0b78b3",
+    "path" : "\/usr\/lib\/libobjc-trampolines.dylib",
+    "name" : "libobjc-trampolines.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 4665786368,
+    "CFBundleShortVersionString" : "350.38",
+    "CFBundleIdentifier" : "com.apple.AGXMetalG13X",
+    "size" : 7913472,
+    "uuid" : "95c14223-fa99-3e3d-9570-8e7862d86a54",
+    "path" : "\/System\/Library\/Extensions\/AGXMetalG13X.bundle\/Contents\/MacOS\/AGXMetalG13X",
+    "name" : "AGXMetalG13X",
+    "CFBundleVersion" : "350.38"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6976303104,
+    "size" : 5904704,
+    "uuid" : "fb6ad37d-0f92-3774-ab61-0323db22c111",
+    "path" : "\/usr\/lib\/swift\/libswiftCore.dylib",
+    "name" : "libswiftCore.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 7535575040,
+    "CFBundleShortVersionString" : "7.4.27",
+    "CFBundleIdentifier" : "com.apple.SwiftUI",
+    "size" : 24418112,
+    "uuid" : "4600d6f5-77b3-33c5-969c-3b38dfa4169e",
+    "path" : "\/System\/Library\/Frameworks\/SwiftUI.framework\/Versions\/A\/SwiftUI",
+    "name" : "SwiftUI",
+    "CFBundleVersion" : "7.4.27"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 11013545984,
+    "size" : 569494,
+    "uuid" : "02634765-cb69-3c2b-9cce-10103cbea22a",
+    "path" : "\/usr\/lib\/swift\/libswift_Concurrency.dylib",
+    "name" : "libswift_Concurrency.dylib"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650392576,
+    "size" : 250512,
+    "uuid" : "51565b39-f595-3e96-a217-fef29815057a",
+    "path" : "\/usr\/lib\/system\/libsystem_kernel.dylib",
+    "name" : "libsystem_kernel.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6759604224,
+    "CFBundleShortVersionString" : "1.600.0",
+    "CFBundleIdentifier" : "com.apple.SkyLight",
+    "size" : 5983072,
+    "uuid" : "ef82be18-450b-33fe-9c68-a2c88144f367",
+    "path" : "\/System\/Library\/PrivateFrameworks\/SkyLight.framework\/Versions\/A\/SkyLight",
+    "name" : "SkyLight"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6866497536,
+    "CFBundleShortVersionString" : "2.1.1",
+    "CFBundleIdentifier" : "com.apple.HIToolbox",
+    "size" : 3125344,
+    "uuid" : "bcb81496-c81f-3d3e-a617-ccca047989e0",
+    "path" : "\/System\/Library\/Frameworks\/Carbon.framework\/Versions\/A\/Frameworks\/HIToolbox.framework\/Versions\/A\/HIToolbox",
+    "name" : "HIToolbox"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650933248,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.CoreFoundation",
+    "size" : 5626976,
+    "uuid" : "04941709-2330-3bf8-9213-6d33964db448",
+    "path" : "\/System\/Library\/Frameworks\/CoreFoundation.framework\/Versions\/A\/CoreFoundation",
+    "name" : "CoreFoundation",
+    "CFBundleVersion" : "4424.1.402"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6722691072,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.AppKit",
+    "size" : 24259264,
+    "uuid" : "59e23bd5-d01e-305a-b96f-a5790356049a",
+    "path" : "\/System\/Library\/Frameworks\/AppKit.framework\/Versions\/C\/AppKit",
+    "name" : "AppKit",
+    "CFBundleVersion" : "2685.50.120"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650646528,
+    "size" : 52028,
+    "uuid" : "e7a73008-0c09-31e3-9dd9-0c61652f0e85",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6828597248,
+    "CFBundleShortVersionString" : "1.8",
+    "CFBundleIdentifier" : "com.apple.CoreVideo",
+    "size" : 526432,
+    "uuid" : "27ce0ba7-202b-34ac-ba6c-56891ccec5f1",
+    "path" : "\/System\/Library\/Frameworks\/CoreVideo.framework\/Versions\/A\/CoreVideo",
+    "name" : "CoreVideo",
+    "CFBundleVersion" : "734.4"
+  }
+],
+  "sharedCache" : {
+  "base" : 6645497856,
+  "size" : 5978570752,
+  "uuid" : "7d4906c9-9ca2-3f56-8242-3ec2c1e3245b"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=1.9G resident=0K(0%) swapped_out_or_unallocated=1.9G(100%)\nWritable regions: Total=141.2M written=577K(0%) resident=577K(0%) swapped_out=0K(0%) unallocated=140.6M(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nActivity Tracing                   256K        1 \nAttributeGraph Data               1024K        1 \nColorSync                           16K        1 \nCoreAnimation                      896K       56 \nCoreGraphics                        48K        3 \nFoundation                          16K        1 \nKernel Alloc Once                   32K        1 \nMALLOC                            61.2M       23 \nMALLOC guard page                 3984K        4 \nMemory Tag 22                     64.0M        1 \nSTACK GUARD                       56.1M        7 \nStack                             11.2M        7 \nVM_ALLOCATE                       2016K       17 \n__AUTH                            6790K      713 \n__AUTH_CONST                      97.0M     1121 \n__CTF                               824        1 \n__DATA                            41.1M     1066 \n__DATA_CONST                      36.1M     1128 \n__DATA_DIRTY                      9740K      945 \n__FONT_DATA                        2352        1 \n__LINKEDIT                       575.8M        5 \n__OBJC_RO                         79.1M        1 \n__OBJC_RW                         2597K        1 \n__TEXT                             1.4G     1152 \n__TPRO_CONST                       128K        2 \nmapped file                      246.0M       33 \npage table in kernel               577K        1 \nshared memory                     1392K       14 \n===========                     =======  ======= \nTOTAL                              2.6G     6307 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+    "queue" : "com.apple.main-thread"
+  }
+},
+  "logWritingSignature" : "3d554554d4e4455c3740d3844d0fd47a5154bc7b",
+  "bug_type" : "309",
+  "roots_installed" : 0,
+  "trmStatus" : 1,
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "661464ecda55e5192b100804",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000005
+    },
+    {
+      "rolloutId" : "6410af69ed1e1e7ab93ed169",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000011
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}
+
+Model: MacBookPro18,1, BootROM 18000.101.7, proc 10:8:2:0 processors, 16 GB, SMC 
+Graphics: Apple M1 Pro, Apple M1 Pro, Built-In
+Display: U3277WB, 5120 x 2880 (5K/UHD+ - Ultra High Definition Plus), Main, MirrorOff, Online
+Display: LG UltraFine, 4096 x 2304, MirrorOff, Online
+Memory Module: LPDDR5, Hynix
+AirPort: spairport_wireless_card_type_wifi (0x14E4, 0x4387), wl0: Jan 20 2026 17:44:15 version 20.140.13.0.8.7.224 FWID 01-b2a3fd0d
+IO80211_driverkit-1555.23 "IO80211_driverkit-1555.23" Mar  5 2026 21:45:55
+AirPort: 
+Bluetooth: Version (null), 0 services, 0 devices, 0 incoming serial ports
+Network Service: Wi-Fi, AirPort, en0
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+
+
+-------------------------------------
+Translated Report (Full Report Below)
+-------------------------------------
+Process:             valta [6202]
+Path:                /private/var/folders/*/valta.app/Contents/MacOS/valta
+Identifier:          com.valexa.valta
+Version:             1.4 (14)
+Code Type:           ARM-64 (Native)
+Role:                Foreground
+Parent Process:      launchd [1]
+Coalition:           com.valexa.valta [6099]
+User ID:             1118677502
+
+Date/Time:           2026-04-24 12:17:10.3250 +0100
+Launch Time:         2026-04-24 12:17:09.9730 +0100
+Hardware Model:      MacBookPro18,1
+OS Version:          macOS 26.4 (25E246)
+Release Type:        User
+
+Crash Reporter Key:  3EA4F728-38CE-A0FC-41DF-6CC566A87D85
+Incident Identifier: 8D6F750C-B59D-4342-9EFE-0C37CB5B2150
+
+Time Awake Since Boot: 3400 seconds
+
+System Integrity Protection: enabled
+
+Triggered by Thread: 0, Dispatch Queue: com.apple.main-thread
+
+Exception Type:    EXC_BREAKPOINT (SIGTRAP)
+Exception Codes:   0x0000000000000001, 0x000000019fe7fcc8
+
+Termination Reason:  Namespace SIGNAL, Code 5, Trace/BPT trap: 5
+Terminating Process: exc handler [6202]
+
+
+Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+0   libswiftCore.dylib            	       0x19fe7fcc8 _assertionFailure(_:_:file:line:flags:) + 172
+1   valta                         	       0x10481d1e8 0x10472c000 + 987624
+2   valta                         	       0x10478c368 0x10472c000 + 394088
+3   valta                         	       0x104788a61 0x10472c000 + 379489
+4   valta                         	       0x104757ad9 0x10472c000 + 178905
+5   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+6   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+7   SwiftUI                       	       0x1c17e7971 <deduplicated_symbol> + 1
+8   SwiftUI                       	       0x1c1505b71 <deduplicated_symbol> + 1
+9   libswift_Concurrency.dylib    	       0x290762ec5 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) + 1
+
+Thread 1:
+
+Thread 2:
+
+Thread 3:
+
+Thread 4:
+
+Thread 5:: com.apple.NSEventThread
+0   libsystem_kernel.dylib        	       0x18c64fc34 mach_msg2_trap + 8
+1   libsystem_kernel.dylib        	       0x18c662574 mach_msg2_internal + 76
+2   libsystem_kernel.dylib        	       0x18c6589c0 mach_msg_overwrite + 480
+3   libsystem_kernel.dylib        	       0x18c64ffc0 mach_msg + 24
+4   CoreFoundation                	       0x18c750d68 __CFRunLoopServiceMachPort + 160
+5   CoreFoundation                	       0x18c74f654 __CFRunLoopRun + 1188
+6   CoreFoundation                	       0x18c821be0 _CFRunLoopRunSpecificWithOptions + 532
+7   AppKit                        	       0x190c9cc64 _NSEventThread + 184
+8   libsystem_pthread.dylib       	       0x18c693c58 _pthread_start + 136
+9   libsystem_pthread.dylib       	       0x18c68ec1c thread_start + 8
+
+Thread 6:: CVDisplayLink
+0   libsystem_kernel.dylib        	       0x18c65350c __psynch_cvwait + 8
+1   libsystem_pthread.dylib       	       0x18c694154 _pthread_cond_wait + 1024
+2   CoreVideo                     	       0x197045b44 CVDisplayLink::waitUntil(unsigned long long) + 336
+3   CoreVideo                     	       0x197044c2c CVDisplayLink::runIOThread() + 452
+4   libsystem_pthread.dylib       	       0x18c693c58 _pthread_start + 136
+5   libsystem_pthread.dylib       	       0x18c68ec1c thread_start + 8
+
+
+Thread 0 crashed with ARM Thread State (64-bit):
+    x0: 0x80000001050a9200   x1: 0xffffffffb0000000   x2: 0x0000000000000060   x3: 0xfffff0007fc00000
+    x4: 0x0000000c5e082240   x5: 0x0000000000000013   x6: 0x0000000000000020   x7: 0xfffff0003ffff800
+    x8: 0x0000000000000000   x9: 0x000000007fbf3de3  x10: 0x0000000000000000  x11: 0x0000000000000000
+   x12: 0x0003601a8040c21c  x13: 0x000350050040bc00  x14: 0x000000000000c000  x15: 0x0000000000000049
+   x16: 0x952d000c5e0821c0  x17: 0x0000000035005400  x18: 0x0000000000000000  x19: 0x00000001052d1160
+   x20: 0x00000001052d1160  x21: 0x0000000000000000  x22: 0x000000092f874f20  x23: 0x0000000000000002
+   x24: 0x00000001f849d9a0  x25: 0x0000000000000000  x26: 0x00000002a5266018  x27: 0x00000002a5266020
+   x28: 0x0000000bafbf7ff0   fp: 0x000000016b6d1c50   lr: 0x000000019fe7fcc8
+    sp: 0x000000016b6d1bd0   pc: 0x000000019fe7fcc8 cpsr: 0x00001000
+   far: 0x0000000000000000  esr: 0xf2000001 (Breakpoint) brk 1
+
+Binary Images:
+       0x10472c000 -        0x10521ffff com.valexa.valta (1.4) <17169df0-83d8-36fe-966d-5909032fd637> /private/var/folders/*/valta.app/Contents/MacOS/valta
+       0x105600000 -        0x105653fff org.sparkle-project.Sparkle (2.9.1) <9bf378a2-b4c8-38c0-b033-9eab9dc0fcb6> /private/var/folders/*/valta.app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle
+       0x10e1c4000 -        0x10e1cffff libobjc-trampolines.dylib (*) <a4dd56f1-375a-3540-844b-5e397f0b78b3> /usr/lib/libobjc-trampolines.dylib
+       0x1199a4000 -        0x11a12ffff com.apple.AGXMetalG13X (350.38) <95c14223-fa99-3e3d-9570-8e7862d86a54> /System/Library/Extensions/AGXMetalG13X.bundle/Contents/MacOS/AGXMetalG13X
+       0x19fd1f000 -        0x1a02c093f libswiftCore.dylib (*) <fb6ad37d-0f92-3774-ab61-0323db22c111> /usr/lib/swift/libswiftCore.dylib
+       0x1c127c000 -        0x1c29c573f com.apple.SwiftUI (7.4.27) <4600d6f5-77b3-33c5-969c-3b38dfa4169e> /System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI
+       0x290756000 -        0x2907e1095 libswift_Concurrency.dylib (*) <02634765-cb69-3c2b-9cce-10103cbea22a> /usr/lib/swift/libswift_Concurrency.dylib
+               0x0 - 0xffffffffffffffff ??? (*) <00000000-0000-0000-0000-000000000000> ???
+       0x18c64f000 -        0x18c68c28f libsystem_kernel.dylib (*) <51565b39-f595-3e96-a217-fef29815057a> /usr/lib/system/libsystem_kernel.dylib
+       0x18c6d3000 -        0x18cc30c5f com.apple.CoreFoundation (6.9) <04941709-2330-3bf8-9213-6d33964db448> /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+       0x190b42000 -        0x192264abf com.apple.AppKit (6.9) <59e23bd5-d01e-305a-b96f-a5790356049a> /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit
+       0x18c68d000 -        0x18c699b3b libsystem_pthread.dylib (*) <e7a73008-0c09-31e3-9dd9-0c61652f0e85> /usr/lib/system/libsystem_pthread.dylib
+       0x197042000 -        0x1970c285f com.apple.CoreVideo (1.8) <27ce0ba7-202b-34ac-ba6c-56891ccec5f1> /System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo
+
+External Modification Summary:
+  Calls made by other processes targeting this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by this process:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+  Calls made by all processes on this machine:
+    task_for_pid: 0
+    thread_create: 0
+    thread_set_state: 0
+
+VM Region Summary:
+ReadOnly portion of Libraries: Total=1.9G resident=0K(0%) swapped_out_or_unallocated=1.9G(100%)
+Writable regions: Total=141.3M written=577K(0%) resident=577K(0%) swapped_out=0K(0%) unallocated=140.8M(100%)
+
+                                VIRTUAL   REGION 
+REGION TYPE                        SIZE    COUNT (non-coalesced) 
+===========                     =======  ======= 
+Activity Tracing                   256K        1 
+AttributeGraph Data               1024K        1 
+ColorSync                           16K        1 
+CoreAnimation                      896K       56 
+CoreGraphics                        48K        3 
+CoreServices                       208K        1 
+Foundation                          16K        1 
+Kernel Alloc Once                   32K        1 
+MALLOC                            61.2M       23 
+MALLOC guard page                 3360K        4 
+Memory Tag 22                     64.0M        1 
+STACK GUARD                       56.1M        7 
+Stack                             11.2M        7 
+VM_ALLOCATE                       2000K       16 
+__AUTH                            6569K      695 
+__AUTH_CONST                      94.5M     1099 
+__CTF                               824        1 
+__DATA                            40.1M     1045 
+__DATA_CONST                      35.9M     1106 
+__DATA_DIRTY                      9356K      932 
+__FONT_DATA                        2352        1 
+__LINKEDIT                       575.8M        5 
+__OBJC_RO                         79.1M        1 
+__OBJC_RW                         2597K        1 
+__TEXT                             1.3G     1130 
+__TPRO_CONST                       128K        2 
+mapped file                      245.9M       33 
+page table in kernel               577K        1 
+shared memory                     1392K       14 
+===========                     =======  ======= 
+TOTAL                              2.6G     6189 
+
+
+-----------
+Full Report
+-----------
+
+{"app_name":"valta","timestamp":"2026-04-24 12:17:12.00 +0100","app_version":"1.4","slice_uuid":"17169df0-83d8-36fe-966d-5909032fd637","build_version":"14","platform":1,"bundleID":"com.valexa.valta","share_with_app_devs":1,"is_first_party":0,"bug_type":"309","os_version":"macOS 26.4 (25E246)","roots_installed":0,"name":"valta","incident_id":"8D6F750C-B59D-4342-9EFE-0C37CB5B2150"}
+{
+  "uptime" : 3400,
+  "procRole" : "Foreground",
+  "version" : 2,
+  "userID" : 1118677502,
+  "deployVersion" : 210,
+  "modelCode" : "MacBookPro18,1",
+  "coalitionID" : 6099,
+  "osVersion" : {
+    "train" : "macOS 26.4",
+    "build" : "25E246",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-04-24 12:17:10.3250 +0100",
+  "codeSigningMonitor" : 2,
+  "incident" : "8D6F750C-B59D-4342-9EFE-0C37CB5B2150",
+  "pid" : 6202,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "procLaunch" : "2026-04-24 12:17:09.9730 +0100",
+  "procStartAbsTime" : 82985054587,
+  "procExitAbsTime" : 82993130171,
+  "procName" : "valta",
+  "procPath" : "\/private\/var\/folders\/*\/valta.app\/Contents\/MacOS\/valta",
+  "bundleInfo" : {"CFBundleShortVersionString":"1.4","CFBundleVersion":"14","CFBundleIdentifier":"com.valexa.valta"},
+  "storeInfo" : {"deviceIdentifierForVendor":"C9A283B9-7389-5C06-8BC6-956E38A54E06","thirdParty":true},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.valexa.valta",
+  "crashReporterKey" : "3EA4F728-38CE-A0FC-41DF-6CC566A87D85",
+  "appleIntelligenceStatus" : {"state":"available"},
+  "developerMode" : 1,
+  "codeSigningID" : "com.valexa.valta",
+  "codeSigningTeamID" : "6P6BQ65AWN",
+  "codeSigningFlags" : 570520337,
+  "codeSigningValidationCategory" : 6,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"IAAg1MEF+LfpAwC54gMDquMDBKrkAwWq5QMGquYDB6rnAwiqrAIAlA==","atPC":"IAAg1CgAgFKJEoBS6BMAuekHAPlIAIBS6AMAOWAaALAAEDqRYxoA0A=="},
+  "bootSessionUUID" : "3D546525-2A07-4037-B43E-C9F57DC9EF8B",
+  "sip" : "enabled",
+  "exception" : {"codes":"0x0000000000000001, 0x000000019fe7fcc8","rawCodes":[1,6977748168],"type":"EXC_BREAKPOINT","signal":"SIGTRAP"},
+  "termination" : {"flags":0,"code":5,"namespace":"SIGNAL","indicator":"Trace\/BPT trap: 5","byProc":"exc handler","byPid":6202},
+  "os_fault" : {"process":"valta"},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"triggered":true,"id":73691,"threadState":{"x":[{"value":9223372041234321920},{"value":18446744072367374336},{"value":96},{"value":18446726483666796544},{"value":53117198912},{"value":19},{"value":32},{"value":18446726482597246976},{"value":0},{"value":2143239651},{"value":0},{"value":0},{"value":950091867275804},{"value":932407339432960},{"value":49152},{"value":73},{"value":10749247938720440768},{"value":889213952},{"value":0},{"value":4381806944},{"value":4381806944},{"value":0},{"value":39452102432},{"value":2},{"value":8460556704,"symbolLocation":224,"symbol":"_main_thread"},{"value":0},{"value":11360690200,"symbolLocation":0,"symbol":"swift::concurrency::trace::TracingEnabled"},{"value":11360690208,"symbolLocation":0,"symbol":"swift::concurrency::trace::LogsToken"},{"value":50193203184}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6977748168},"cpsr":{"value":4096},"fp":{"value":6097280080},"sp":{"value":6097279952},"esr":{"value":4060086273,"description":"(Breakpoint) brk 1"},"pc":{"value":6977748168,"matchesCrashFrame":1},"far":{"value":0}},"queue":"com.apple.main-thread","frames":[{"imageOffset":1445064,"symbol":"_assertionFailure(_:_:file:line:flags:)","symbolLocation":172,"imageIndex":4},{"imageOffset":987624,"imageIndex":0},{"imageOffset":394088,"imageIndex":0},{"imageOffset":379489,"imageIndex":0},{"imageOffset":178905,"imageIndex":0},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":5683569,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":2661233,"symbol":"<deduplicated_symbol>","symbolLocation":1,"imageIndex":5},{"imageOffset":52933,"symbol":"completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)","symbolLocation":1,"imageIndex":6}]},{"id":73693,"frames":[],"threadState":{"x":[{"value":6097842176},{"value":4103},{"value":6097305600},{"value":0},{"value":409602},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6097842176},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73694,"frames":[],"threadState":{"x":[{"value":6098415616},{"value":3847},{"value":6097879040},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6098415616},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73695,"frames":[],"threadState":{"x":[{"value":6098989056},{"value":19979},{"value":6098452480},{"value":0},{"value":409602},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6098989056},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73698,"frames":[],"threadState":{"x":[{"value":6099562496},{"value":32263},{"value":6099025920},{"value":0},{"value":409604},{"value":18446744073709551615},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":0},"cpsr":{"value":4096},"fp":{"value":0},"sp":{"value":6099562496},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650653704},"far":{"value":0}}},{"id":73699,"name":"com.apple.NSEventThread","threadState":{"x":[{"value":268451845},{"value":21592279046},{"value":8589934592},{"value":134153303490560},{"value":0},{"value":134153303490560},{"value":2},{"value":4294967295},{"value":0},{"value":17179869184},{"value":0},{"value":2},{"value":0},{"value":0},{"value":31235},{"value":0},{"value":18446744073709551569},{"value":8483857968},{"value":0},{"value":4294967295},{"value":2},{"value":134153303490560},{"value":0},{"value":134153303490560},{"value":21592279046},{"value":6100131976},{"value":8589934592},{"value":18446744073709550527},{"value":4412409862}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6650471796},"cpsr":{"value":4096},"fp":{"value":6100131824},"sp":{"value":6100131744},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650395700},"far":{"value":0}},"frames":[{"imageOffset":3124,"symbol":"mach_msg2_trap","symbolLocation":8,"imageIndex":8},{"imageOffset":79220,"symbol":"mach_msg2_internal","symbolLocation":76,"imageIndex":8},{"imageOffset":39360,"symbol":"mach_msg_overwrite","symbolLocation":480,"imageIndex":8},{"imageOffset":4032,"symbol":"mach_msg","symbolLocation":24,"imageIndex":8},{"imageOffset":515432,"symbol":"__CFRunLoopServiceMachPort","symbolLocation":160,"imageIndex":9},{"imageOffset":509524,"symbol":"__CFRunLoopRun","symbolLocation":1188,"imageIndex":9},{"imageOffset":1371104,"symbol":"_CFRunLoopRunSpecificWithOptions","symbolLocation":532,"imageIndex":9},{"imageOffset":1420388,"symbol":"_NSEventThread","symbolLocation":184,"imageIndex":10},{"imageOffset":27736,"symbol":"_pthread_start","symbolLocation":136,"imageIndex":11},{"imageOffset":7196,"symbol":"thread_start","symbolLocation":8,"imageIndex":11}]},{"id":73702,"name":"CVDisplayLink","threadState":{"x":[{"value":260},{"value":0},{"value":0},{"value":0},{"value":0},{"value":65704},{"value":0},{"value":15023083},{"value":1},{"value":0},{"value":0},{"value":2},{"value":2},{"value":0},{"value":0},{"value":0},{"value":305},{"value":8483856088},{"value":0},{"value":39447316024},{"value":39447316088},{"value":1},{"value":15023083},{"value":0},{"value":0},{"value":1},{"value":256},{"value":8418110936,"symbolLocation":0,"symbol":"kZeroVideoTime"},{"value":82993194668}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6650675540},"cpsr":{"value":2684358656},"fp":{"value":6100708784},"sp":{"value":6100708640},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6650410252},"far":{"value":0}},"frames":[{"imageOffset":17676,"symbol":"__psynch_cvwait","symbolLocation":8,"imageIndex":8},{"imageOffset":29012,"symbol":"_pthread_cond_wait","symbolLocation":1024,"imageIndex":11},{"imageOffset":15172,"symbol":"CVDisplayLink::waitUntil(unsigned long long)","symbolLocation":336,"imageIndex":12},{"imageOffset":11308,"symbol":"CVDisplayLink::runIOThread()","symbolLocation":452,"imageIndex":12},{"imageOffset":27736,"symbol":"_pthread_start","symbolLocation":136,"imageIndex":11},{"imageOffset":7196,"symbol":"thread_start","symbolLocation":8,"imageIndex":11}]}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4369596416,
+    "CFBundleShortVersionString" : "1.4",
+    "CFBundleIdentifier" : "com.valexa.valta",
+    "size" : 11485184,
+    "uuid" : "17169df0-83d8-36fe-966d-5909032fd637",
+    "path" : "\/private\/var\/folders\/*\/valta.app\/Contents\/MacOS\/valta",
+    "name" : "valta",
+    "CFBundleVersion" : "14"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64",
+    "base" : 4385144832,
+    "CFBundleShortVersionString" : "2.9.1",
+    "CFBundleIdentifier" : "org.sparkle-project.Sparkle",
+    "size" : 344064,
+    "uuid" : "9bf378a2-b4c8-38c0-b033-9eab9dc0fcb6",
+    "path" : "\/private\/var\/folders\/*\/valta.app\/Contents\/Frameworks\/Sparkle.framework\/Versions\/B\/Sparkle",
+    "name" : "Sparkle",
+    "CFBundleVersion" : "2054"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 4531699712,
+    "size" : 49152,
+    "uuid" : "a4dd56f1-375a-3540-844b-5e397f0b78b3",
+    "path" : "\/usr\/lib\/libobjc-trampolines.dylib",
+    "name" : "libobjc-trampolines.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 4724506624,
+    "CFBundleShortVersionString" : "350.38",
+    "CFBundleIdentifier" : "com.apple.AGXMetalG13X",
+    "size" : 7913472,
+    "uuid" : "95c14223-fa99-3e3d-9570-8e7862d86a54",
+    "path" : "\/System\/Library\/Extensions\/AGXMetalG13X.bundle\/Contents\/MacOS\/AGXMetalG13X",
+    "name" : "AGXMetalG13X",
+    "CFBundleVersion" : "350.38"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6976303104,
+    "size" : 5904704,
+    "uuid" : "fb6ad37d-0f92-3774-ab61-0323db22c111",
+    "path" : "\/usr\/lib\/swift\/libswiftCore.dylib",
+    "name" : "libswiftCore.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 7535575040,
+    "CFBundleShortVersionString" : "7.4.27",
+    "CFBundleIdentifier" : "com.apple.SwiftUI",
+    "size" : 24418112,
+    "uuid" : "4600d6f5-77b3-33c5-969c-3b38dfa4169e",
+    "path" : "\/System\/Library\/Frameworks\/SwiftUI.framework\/Versions\/A\/SwiftUI",
+    "name" : "SwiftUI",
+    "CFBundleVersion" : "7.4.27"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 11013545984,
+    "size" : 569494,
+    "uuid" : "02634765-cb69-3c2b-9cce-10103cbea22a",
+    "path" : "\/usr\/lib\/swift\/libswift_Concurrency.dylib",
+    "name" : "libswift_Concurrency.dylib"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650392576,
+    "size" : 250512,
+    "uuid" : "51565b39-f595-3e96-a217-fef29815057a",
+    "path" : "\/usr\/lib\/system\/libsystem_kernel.dylib",
+    "name" : "libsystem_kernel.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650933248,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.CoreFoundation",
+    "size" : 5626976,
+    "uuid" : "04941709-2330-3bf8-9213-6d33964db448",
+    "path" : "\/System\/Library\/Frameworks\/CoreFoundation.framework\/Versions\/A\/CoreFoundation",
+    "name" : "CoreFoundation",
+    "CFBundleVersion" : "4424.1.402"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6722691072,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.AppKit",
+    "size" : 24259264,
+    "uuid" : "59e23bd5-d01e-305a-b96f-a5790356049a",
+    "path" : "\/System\/Library\/Frameworks\/AppKit.framework\/Versions\/C\/AppKit",
+    "name" : "AppKit",
+    "CFBundleVersion" : "2685.50.120"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6650646528,
+    "size" : 52028,
+    "uuid" : "e7a73008-0c09-31e3-9dd9-0c61652f0e85",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "arm64e",
+    "base" : 6828597248,
+    "CFBundleShortVersionString" : "1.8",
+    "CFBundleIdentifier" : "com.apple.CoreVideo",
+    "size" : 526432,
+    "uuid" : "27ce0ba7-202b-34ac-ba6c-56891ccec5f1",
+    "path" : "\/System\/Library\/Frameworks\/CoreVideo.framework\/Versions\/A\/CoreVideo",
+    "name" : "CoreVideo",
+    "CFBundleVersion" : "734.4"
+  }
+],
+  "sharedCache" : {
+  "base" : 6645497856,
+  "size" : 5978570752,
+  "uuid" : "7d4906c9-9ca2-3f56-8242-3ec2c1e3245b"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=1.9G resident=0K(0%) swapped_out_or_unallocated=1.9G(100%)\nWritable regions: Total=141.3M written=577K(0%) resident=577K(0%) swapped_out=0K(0%) unallocated=140.8M(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nActivity Tracing                   256K        1 \nAttributeGraph Data               1024K        1 \nColorSync                           16K        1 \nCoreAnimation                      896K       56 \nCoreGraphics                        48K        3 \nCoreServices                       208K        1 \nFoundation                          16K        1 \nKernel Alloc Once                   32K        1 \nMALLOC                            61.2M       23 \nMALLOC guard page                 3360K        4 \nMemory Tag 22                     64.0M        1 \nSTACK GUARD                       56.1M        7 \nStack                             11.2M        7 \nVM_ALLOCATE                       2000K       16 \n__AUTH                            6569K      695 \n__AUTH_CONST                      94.5M     1099 \n__CTF                               824        1 \n__DATA                            40.1M     1045 \n__DATA_CONST                      35.9M     1106 \n__DATA_DIRTY                      9356K      932 \n__FONT_DATA                        2352        1 \n__LINKEDIT                       575.8M        5 \n__OBJC_RO                         79.1M        1 \n__OBJC_RW                         2597K        1 \n__TEXT                             1.3G     1130 \n__TPRO_CONST                       128K        2 \nmapped file                      245.9M       33 \npage table in kernel               577K        1 \nshared memory                     1392K       14 \n===========                     =======  ======= \nTOTAL                              2.6G     6189 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+    "queue" : "com.apple.main-thread"
+  }
+},
+  "logWritingSignature" : "61f1d0f70f8fb246f555c352b764680206e417ad",
+  "bug_type" : "309",
+  "roots_installed" : 0,
+  "trmStatus" : 1,
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "661464ecda55e5192b100804",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000005
+    },
+    {
+      "rolloutId" : "6410af69ed1e1e7ab93ed169",
+      "factorPackIds" : [
+
+      ],
+      "deploymentId" : 240000011
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}
+
+Model: MacBookPro18,1, BootROM 18000.101.7, proc 10:8:2:0 processors, 16 GB, SMC 
+Graphics: Apple M1 Pro, Apple M1 Pro, Built-In
+Display: U3277WB, 5120 x 2880 (5K/UHD+ - Ultra High Definition Plus), Main, MirrorOff, Online
+Display: LG UltraFine, 4096 x 2304, MirrorOff, Online
+Memory Module: LPDDR5, Hynix
+AirPort: spairport_wireless_card_type_wifi (0x14E4, 0x4387), wl0: Jan 20 2026 17:44:15 version 20.140.13.0.8.7.224 FWID 01-b2a3fd0d
+IO80211_driverkit-1555.23 "IO80211_driverkit-1555.23" Mar  5 2026 21:45:55
+AirPort: 
+Bluetooth: Version (null), 0 services, 0 devices, 0 incoming serial ports
+Network Service: Wi-Fi, AirPort, en0
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.
+Thunderbolt Bus: MacBook Pro, Apple Inc.

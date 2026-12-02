@@ -188,6 +188,21 @@ struct Activity: Identifiable, Codable {
         timeCalculator.timeRemainingProgress
     }
 
+    // Instant-based variants: evaluate label, overdue state and progress against the
+    // same `Date` (e.g. a TimelineView tick) so they can never disagree at a boundary.
+
+    func timeRemaining(at date: Date) -> String {
+        timeCalculator.timeRemaining(at: date)
+    }
+
+    func isOverdue(at date: Date) -> Bool {
+        timeCalculator.isOverdue(at: date)
+    }
+
+    func timeRemainingProgress(at date: Date) -> Double {
+        timeCalculator.timeRemainingProgress(at: date)
+    }
+
 }
 
 struct Team: Identifiable, Codable {

@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Firebase Storage rules for valta (project valta-a397c).
+//
+// Merged from the previous console rules, which allowed any signed-in user to read
+// and write any path. Reads are unchanged. Writes are now only allowed to
+// activities.csv, and only as a compare-and-swap (see below). Storage rules are
+// OR-ed, so a broad "allow write" anywhere would bypass that check: don't add one.
+// The Firebase console and Admin SDK bypass these rules, so teams.csv can still be
+// edited there.
+//
+// activities.csv is one shared file written by every client. Each upload declares
+// (custom metadata `baseGeneration`) the object generation it read and rebased onto,
+// and the write is only allowed if that is still the live generation. A client that
+// lost the race gets permission-denied, re-reads, re-applies its pending changes and
+// retries (see Shared/Services/DataManager.swift). "0" means "I expect the file not to
+// exist yet". Builds before 1.5 don't send `baseGeneration`, so their saves are refused.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Unchanged from the console rules: signed-in users can read everything.
+    match /{allPaths=**} {
+      allow read: if request.auth != null;
+    }
+
+    match /activities.csv {
+      // In Storage rules `create` covers every write of file contents (including
+      // overwriting an existing file); `update` covers metadata-only changes.
+      // `resource` is the file currently stored (null if none).
+      allow create: if request.auth != null && (
+        (resource == null && request.resource.metadata.baseGeneration == '0')
+        || (resource != null && request.resource.metadata.baseGeneration == string(resource.generation))
+      );
+
+      // The apps never change metadata alone or delete the file.
+      allow update, delete: if false;
+    }
+  }
+}

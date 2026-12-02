@@ -60,6 +60,9 @@ enum AppSymbols {
     // MARK: - Warning & Info Icons
 
     static let exclamationTriangle = "exclamationmark.triangle.fill"
+    static let syncSaving = "arrow.triangle.2.circlepath"
+    static let syncFailed = "exclamationmark.icloud.fill"
+    static let updateRequired = "arrow.down.app.fill"
     static let infoCircle = "info.circle"
     static let bellBadge = "bell.badge.fill"
 

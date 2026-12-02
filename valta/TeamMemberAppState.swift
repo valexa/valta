@@ -116,49 +116,17 @@ final class TeamMemberAppState: BaseAppState, ActivityDataProviding {
     // MARK: - Actions (delegate to service)
 
     func startActivity(_ activity: Activity) {
-        var updatedActivity = activity
-
-        activity.updateInBackend { mutableActivity in
+        activity.updateInBackend(notifying: .activityStarted) { mutableActivity in
             mutableActivity.status = .running
             mutableActivity.startedAt = Date()
-            updatedActivity = mutableActivity
-        }
-
-        // Send notification to manager using updated state
-        let finalActivity = updatedActivity
-        Task {
-            do {
-                try await NotificationSender.shared.sendActivityStartedNotification(
-                    activity: finalActivity,
-                    managerEmail: finalActivity.managerEmail
-                )
-            } catch {
-                print("⚠️ Failed to send activity started notification: \(error.localizedDescription)")
-            }
         }
     }
 
     func requestReview(_ activity: Activity) {
-        var updatedActivity = activity
-
-        activity.updateInBackend { mutableActivity in
+        activity.updateInBackend(notifying: .completionRequested) { mutableActivity in
             mutableActivity.status = .managerPending
             mutableActivity.outcome = nil
             mutableActivity.completedAt = Date()
-            updatedActivity = mutableActivity
-        }
-
-        // Send notification to manager using updated state
-        let finalActivity = updatedActivity
-        Task {
-            do {
-                try await NotificationSender.shared.sendCompletionRequestedNotification(
-                    activity: finalActivity
-                )
-                print("🔔 Notification sent to manager for activity: \(finalActivity.name)")
-            } catch {
-                print("⚠️ Failed to send completion requested notification: \(error.localizedDescription)")
-            }
         }
     }
 

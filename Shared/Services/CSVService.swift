@@ -17,6 +17,17 @@ struct TeamMemberEntry {
     let managerEmail: String?
 }
 
+/// Result of parsing activities.csv.
+///
+/// `passthroughRows` holds every data row this client could not turn into an `Activity`
+/// (unknown member, unparseable dates, invalid id, too few columns…). They are written back
+/// verbatim on save so a client never deletes data it does not understand — e.g. rows for a
+/// member missing from this client's copy of teams.csv, or rows written by a newer app version.
+struct ParsedActivities {
+    var activities: [Activity]
+    var passthroughRows: [[String]]
+}
+
 // MARK: - CSV Parsing Protocol
 
 /// Protocol for CSV parsing and serialization operations
@@ -24,6 +35,11 @@ protocol CSVParsing {
     func parseActivities(csvString: String, teamMembers: [TeamMember]) -> [Activity]
     func serializeActivities(_ activities: [Activity]) -> String
     func parseTeams(csvString: String) -> [TeamMemberEntry]
+
+    /// Parses activities and keeps unparseable rows for lossless round-tripping.
+    func parseActivitiesPreservingRows(csvString: String, teamMembers: [TeamMember]) -> ParsedActivities
+    /// Serializes activities followed by passthrough rows (written back unchanged).
+    func serializeActivities(_ activities: [Activity], passthroughRows: [[String]]) -> String
 }
 
 // MARK: - CSV Service
@@ -31,85 +47,132 @@ protocol CSVParsing {
 class CSVService: CSVParsing {
     static let shared = CSVService()
 
+    static let activitiesHeader = "id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt,completedAt,manager"
+
     private let dateFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         return formatter
     }()
 
+    private let fractionalDateFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+
+    /// Legacy/seed format seen in existing data: "2026-01-17 08:46:13 +0000".
+    private let legacyDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd HH:mm:ss Z"
+        return formatter
+    }()
+
+    private func parseDate(_ string: String) -> Date? {
+        guard !string.isEmpty else { return nil }
+        return dateFormatter.date(from: string)
+            ?? fractionalDateFormatter.date(from: string)
+            ?? legacyDateFormatter.date(from: string)
+    }
+
     // MARK: - Activities
 
     func parseActivities(csvString: String, teamMembers: [TeamMember]) -> [Activity] {
+        parseActivitiesPreservingRows(csvString: csvString, teamMembers: teamMembers).activities
+    }
+
+    func parseActivitiesPreservingRows(csvString: String, teamMembers: [TeamMember]) -> ParsedActivities {
         var activities: [Activity] = []
-        let lines = csvString.components(separatedBy: .newlines)
+        var passthrough: [[String]] = []
+        var seenIds = Set<UUID>()
+
+        let records = parseCSVRecords(csvString)
 
         // Skip header row
-        guard lines.count > 1 else { return [] }
+        guard records.count > 1 else { return ParsedActivities(activities: [], passthroughRows: []) }
 
-        for (index, line) in lines.enumerated() {
-            if index == 0 { continue } // Skip header
-            let columns = parseCSVLine(line)
-            if columns.count < 9 { continue } // Ensure minimum required columns
+        for columns in records.dropFirst() {
+            // Skip blank lines entirely (nothing to preserve)
+            if columns.allSatisfy({ $0.isEmpty }) { continue }
 
-            // Schema: id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt,completedAt,manager
-
-            let idString = columns[0]
-            let name = columns[1]
-            let description = columns[2]
-            let memberName = columns[3]
-            let priorityString = columns[4]
-            let statusString = columns[5]
-            let outcomeString = columns[6]
-            let createdAtString = columns[7]
-            let deadlineString = columns[8]
-            let startedAtString = columns.count > 9 ? columns[9] : ""
-            let completedAtString = columns.count > 10 ? columns[10] : ""
-            let managerEmail = columns.count > 11 ? columns[11].trimmingCharacters(in: .whitespacesAndNewlines) : nil
-            let finalManagerEmail = (managerEmail?.isEmpty ?? true) ? nil : managerEmail
-
-            // Find assigned member
-            guard let member = teamMembers.findMember(byName: memberName) else {
-                print("Warning: Member \(memberName) not found for activity \(name)")
+            guard let activity = parseActivityRow(columns, teamMembers: teamMembers),
+                  !seenIds.contains(activity.id) else {
+                passthrough.append(columns)
                 continue
             }
 
-            // Parse Enums
-            let priority = parsePriority(priorityString)
-            let status = ActivityStatus(rawValue: statusString) ?? .teamMemberPending
-            let outcome = ActivityOutcome(rawValue: outcomeString)
-
-            // Parse Dates
-            guard let createdAt = dateFormatter.date(from: createdAtString),
-                  let deadline = dateFormatter.date(from: deadlineString) else {
-                continue
-            }
-
-            let startedAt = dateFormatter.date(from: startedAtString)
-            let completedAt = dateFormatter.date(from: completedAtString)
-
-            let activity = Activity(
-                id: UUID(uuidString: idString) ?? UUID(),
-                name: name,
-                description: description,
-                assignedMember: member,
-                priority: priority,
-                status: status,
-                outcome: outcome,
-                createdAt: createdAt,
-                deadline: deadline,
-                startedAt: startedAt,
-                completedAt: completedAt,
-                managerEmail: finalManagerEmail
-            )
-
+            seenIds.insert(activity.id)
             activities.append(activity)
         }
 
-        return activities
+        return ParsedActivities(activities: activities, passthroughRows: passthrough)
+    }
+
+    /// Schema: id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt,completedAt,manager
+    private func parseActivityRow(_ columns: [String], teamMembers: [TeamMember]) -> Activity? {
+        guard columns.count >= 9 else { return nil }
+
+        guard let id = UUID(uuidString: columns[0]) else {
+            print("Warning: Invalid activity id '\(columns[0])' — row preserved as-is")
+            return nil
+        }
+
+        let name = columns[1]
+        let description = columns[2]
+        let memberName = columns[3]
+        let priorityString = columns[4]
+        let statusString = columns[5]
+        let outcomeString = columns[6]
+        let createdAtString = columns[7]
+        let deadlineString = columns[8]
+        let startedAtString = columns.count > 9 ? columns[9] : ""
+        let completedAtString = columns.count > 10 ? columns[10] : ""
+        let managerEmail = columns.count > 11 ? columns[11].trimmingCharacters(in: .whitespacesAndNewlines) : nil
+        let finalManagerEmail = (managerEmail?.isEmpty ?? true) ? nil : managerEmail
+
+        // Find assigned member
+        guard let member = teamMembers.findMember(byName: memberName) else {
+            print("Warning: Member \(memberName) not found for activity \(name) — row preserved as-is")
+            return nil
+        }
+
+        // Unknown status would be silently rewritten on save; preserve instead.
+        guard let status = ActivityStatus(rawValue: statusString) else {
+            print("Warning: Unknown status '\(statusString)' for activity \(name) — row preserved as-is")
+            return nil
+        }
+
+        // Parse Dates
+        guard let createdAt = parseDate(createdAtString),
+              let deadline = parseDate(deadlineString) else {
+            print("Warning: Unparseable dates for activity \(name) — row preserved as-is")
+            return nil
+        }
+
+        return Activity(
+            id: id,
+            name: name,
+            description: description,
+            assignedMember: member,
+            priority: parsePriority(priorityString),
+            status: status,
+            outcome: ActivityOutcome(rawValue: outcomeString),
+            createdAt: createdAt,
+            deadline: deadline,
+            startedAt: parseDate(startedAtString),
+            completedAt: parseDate(completedAtString),
+            managerEmail: finalManagerEmail
+        )
     }
 
     func serializeActivities(_ activities: [Activity]) -> String {
-        var csv = "id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt,completedAt,manager\n"
+        serializeActivities(activities, passthroughRows: [])
+    }
+
+    func serializeActivities(_ activities: [Activity], passthroughRows: [[String]]) -> String {
+        var csv = Self.activitiesHeader + "\n"
 
         for activity in activities {
             let row = [
@@ -130,6 +193,10 @@ class CSVService: CSVParsing {
             csv += row.joined(separator: ",") + "\n"
         }
 
+        for row in passthroughRows {
+            csv += row.map { escapeCSV($0, normalizeQuotes: false) }.joined(separator: ",") + "\n"
+        }
+
         return csv
     }
 
@@ -137,16 +204,13 @@ class CSVService: CSVParsing {
 
     func parseTeams(csvString: String) -> [TeamMemberEntry] {
         var members: [TeamMemberEntry] = []
-        let lines = csvString.components(separatedBy: .newlines)
+        let records = parseCSVRecords(csvString)
 
         // Skip header row
-        guard lines.count > 1 else { return [] }
+        guard records.count > 1 else { return [] }
 
-        for (index, line) in lines.enumerated() {
-            if index == 0 { continue }
-            let columns = parseCSVLine(line)
+        for columns in records.dropFirst() {
             if columns.count < 3 { continue }
-
             // Schema: name, team, email OR id, name, team, email OR name, team, email, manager
             let hasId = columns.count >= 4 && UUID(uuidString: columns[0]) != nil
             let id: UUID
@@ -204,46 +268,78 @@ class CSVService: CSVParsing {
         }
     }
 
-    private func parseCSVLine(_ line: String) -> [String] {
-        var result: [String] = []
-        var current = ""
+    /// RFC 4180 tokenizer over the whole document: handles quoted fields containing
+    /// commas, escaped quotes ("") and line breaks, plus LF / CRLF / CR record separators.
+    /// (Splitting on newlines first would break any multi-line description into
+    /// garbage rows, which were then dropped and deleted on the next save.)
+    func parseCSVRecords(_ text: String) -> [[String]] {
+        var records: [[String]] = []
+        var record: [String] = []
+        var field = ""
         var insideQuotes = false
-        var skipNext = false
 
-        let characters = Array(line)
-        for i in 0..<characters.count {
-            if skipNext {
-                skipNext = false
-                continue
-            }
+        let chars = Array(text)
+        var i = 0
 
-            let char = characters[i]
-            if char == "\"" {
-                if insideQuotes && i + 1 < characters.count && characters[i + 1] == "\"" {
-                    // Escaped quote: ""
-                    current.append("\"")
-                    skipNext = true
-                } else {
-                    insideQuotes.toggle()
-                }
-            } else if char == "," && !insideQuotes {
-                result.append(current)
-                current = ""
-            } else {
-                current.append(char)
-            }
+        func endField() {
+            record.append(field.trimmingCharacters(in: .whitespacesAndNewlines))
+            field = ""
         }
-        result.append(current)
-        return result.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+        func endRecord() {
+            endField()
+            records.append(record)
+            record = []
+        }
+
+        while i < chars.count {
+            let char = chars[i]
+
+            if insideQuotes {
+                if char == "\"" {
+                    if i + 1 < chars.count && chars[i + 1] == "\"" {
+                        field.append("\"")
+                        i += 1
+                    } else {
+                        insideQuotes = false
+                    }
+                } else {
+                    field.append(char)
+                }
+            } else {
+                switch char {
+                case "\"":
+                    insideQuotes = true
+                case ",":
+                    endField()
+                case "\r\n", "\n", "\r":
+                    // Swift treats "\r\n" as a single Character.
+                    endRecord()
+                default:
+                    field.append(char)
+                }
+            }
+            i += 1
+        }
+
+        // Final record without trailing newline
+        if !field.isEmpty || !record.isEmpty {
+            endRecord()
+        }
+
+        return records
     }
 
-    private func escapeCSV(_ string: String) -> String {
-        // Normalize smart quotes to ASCII equivalents
+    private func escapeCSV(_ string: String, normalizeQuotes: Bool = true) -> String {
         var normalized = string
-            .replacingOccurrences(of: "\u{2018}", with: "'")  // left single quote
-            .replacingOccurrences(of: "\u{2019}", with: "'")  // right single quote
-            .replacingOccurrences(of: "\u{201C}", with: "\"") // left double quote
-            .replacingOccurrences(of: "\u{201D}", with: "\"") // right double quote
+        if normalizeQuotes {
+            // Normalize smart quotes to ASCII equivalents
+            normalized = normalized
+                .replacingOccurrences(of: "\u{2018}", with: "'")  // left single quote
+                .replacingOccurrences(of: "\u{2019}", with: "'")  // right single quote
+                .replacingOccurrences(of: "\u{201C}", with: "\"") // left double quote
+                .replacingOccurrences(of: "\u{201D}", with: "\"") // right double quote
+        }
         let escaped = normalized.replacingOccurrences(of: "\"", with: "\"\"")
         return "\"\(escaped)\""
     }

@@ -45,6 +45,14 @@ class MockCSVParsing: CSVParsing {
         return "id,name,description,memberName,priority,status,outcome,createdAt,deadline,startedAt,completedAt,manager\n"
     }
 
+    func parseActivitiesPreservingRows(csvString: String, teamMembers: [TeamMember]) -> ParsedActivities {
+        ParsedActivities(activities: parseActivities(csvString: csvString, teamMembers: teamMembers), passthroughRows: [])
+    }
+
+    func serializeActivities(_ activities: [Activity], passthroughRows: [[String]]) -> String {
+        serializeActivities(activities)
+    }
+
     func parseTeams(csvString: String) -> [TeamMemberEntry] {
         parseTeamsCalled = true
         lastParsedTeamsCSV = csvString

@@ -22,10 +22,6 @@ final class ManagerAppState: BaseAppState, ActivityDataProviding {
     var showingNewActivitySheet: Bool = false
     var selectedActivity: Activity?
 
-    // MARK: - Services
-
-    private let teamService = TeamService()
-
     // MARK: - Initialization
 
     override init() {
@@ -55,86 +51,36 @@ final class ManagerAppState: BaseAppState, ActivityDataProviding {
     var totalActivities: Int { totalActivitiesCount }
     var pendingCount: Int { allPendingCount }
 
-    // MARK: - Activity Actions (delegate to service)
+    // MARK: - Activity Actions
+    //
+    // Changes are applied locally at once and saved through DataManager's conflict-safe
+    // queue. Notifications are stored with the queued change and sent only once it is
+    // actually saved (even after a relaunch), never for a change that was rejected.
 
     func approveCompletion(_ activity: Activity) {
-        var updatedActivity = activity
-
-        activity.updateInBackend { mutableActivity in
+        activity.updateInBackend(notifying: .activityApproved) { mutableActivity in
             mutableActivity.status = .completed
             // Calculate outcome based on existing completion time (if set) or now
             let completionTime = mutableActivity.completedAt ?? Date()
             mutableActivity.completedAt = completionTime
             mutableActivity.outcome = mutableActivity.calculateOutcome(completionDate: completionTime)
-
-            // Capture updated state
-            updatedActivity = mutableActivity
-        }
-
-        let finalActivity = updatedActivity
-        let managerName = team.managerEmail ?? "Manager"
-        Task {
-            // Send approval notification to assigned team member
-            do {
-                try await NotificationSender.shared.sendActivityApprovedNotification(
-                    activity: finalActivity,
-                    managerName: managerName,
-                    recipientEmail: finalActivity.assignedMember.email
-                )
-            } catch {
-                print("⚠️ Failed to send activity approved notification: \(error.localizedDescription)")
-            }
         }
     }
 
     func rejectCompletion(_ activity: Activity) {
-        activity.updateInBackend { mutableActivity in
+        activity.updateInBackend(notifying: .activityRejected) { mutableActivity in
             mutableActivity.status = .running
             mutableActivity.outcome = nil
             mutableActivity.completedAt = nil
         }
-
-        let managerName = team.managerEmail ?? "Manager"
-        Task {
-            // Send rejection notification to assigned team member
-            do {
-                try await NotificationSender.shared.sendActivityRejectedNotification(
-                    activity: activity,
-                    managerName: managerName,
-                    recipientEmail: activity.assignedMember.email
-                )
-            } catch {
-                print("⚠️ Failed to send activity rejected notification: \(error.localizedDescription)")
-            }
-        }
     }
 
     func completeActivity(_ activity: Activity) {
-        var updatedActivity = activity
-
-        activity.updateInBackend { mutableActivity in
+        activity.updateInBackend(notifying: .activityApproved) { mutableActivity in
             let now = Date()
             mutableActivity.status = .completed
             mutableActivity.completedAt = now
             mutableActivity.outcome = mutableActivity.calculateOutcome(completionDate: now)
-
-            // Capture updated state
-            updatedActivity = mutableActivity
-        }
-
-        let finalActivity = updatedActivity
-        let managerName = team.managerEmail ?? "Manager"
-        Task {
-            // Send approval notification to assigned team member
-            do {
-                try await NotificationSender.shared.sendActivityApprovedNotification(
-                    activity: finalActivity,
-                    managerName: managerName,
-                    recipientEmail: finalActivity.assignedMember.email
-                )
-            } catch {
-                print("⚠️ Failed to send activity approved notification: \(error.localizedDescription)")
-            }
         }
     }
 
@@ -155,34 +101,16 @@ final class ManagerAppState: BaseAppState, ActivityDataProviding {
         }
     }
 
-    // MARK: - Team Actions (delegate to service)
+    // MARK: - Team Actions
 
     func addActivity(_ activity: Activity) {
-        guard let teamIndex = dataManager.teams.findTeamIndex(byId: team.id) else { return }
-
         // Inject manager email from team data
         var newActivity = activity
-        if let team = dataManager.teams.findTeam(byId: team.id) {
-            newActivity.managerEmail = team.managerEmail
-        }
+        newActivity.managerEmail = team.managerEmail
 
-        teamService.addActivity(newActivity, to: &dataManager.teams[teamIndex])
-
-        Task {
-            await dataManager.saveActivity(newActivity)
-
-            // Send notification to assigned team member
-            do {
-                // Use manager email from team data
-                let managerName = newActivity.managerEmail ?? "Manager"
-                try await NotificationSender.shared.sendActivityAssignedNotification(
-                    activity: newActivity,
-                    assignedTo: newActivity.assignedMember,
-                    managerName: managerName
-                )
-            } catch {
-                print("⚠️ Failed to send activity assigned notification: \(error.localizedDescription)")
-            }
-        }
+        // Shows immediately; saved through the conflict-safe queue (never lost to a
+        // concurrent save by someone else, retried if offline). The assigned member is
+        // notified once it is actually saved.
+        dataManager.createActivity(newActivity, notification: .activityAssigned)
     }
 }
