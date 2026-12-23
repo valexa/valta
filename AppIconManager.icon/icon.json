@@ -4,21 +4,15 @@
     {
       "layers" : [
         {
-          "glass" : false,
-          "image-name" : "m.png",
-          "name" : "m",
+          "image-name" : "Image.png",
+          "name" : "Image",
           "position" : {
-            "scale" : 0.7,
+            "scale" : 0.6,
             "translation-in-points" : [
               0,
               0
             ]
           }
-        },
-        {
-          "glass" : false,
-          "image-name" : "back.png",
-          "name" : "back"
         }
       ],
       "shadow" : {

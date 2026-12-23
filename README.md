@@ -1,6 +1,14 @@
-# Live Team Activities
+<p align="center">
+  <img src="assets/valta-icon.png" alt="valta app icon" width="128" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/valta-manager-icon.png" alt="valtaManager app icon" width="128" />
+</p>
 
-A macOS application suite for real-time team activity management, consisting of two companion apps for managers and team members.
+<h1 align="center">Live Team Activities</h1>
+
+<p align="center">
+  A macOS application suite for real-time team activity management, consisting of two companion apps for managers and team members.
+</p>
 
 ## Overview
 
@@ -9,6 +17,8 @@ Live Team Activities provides a centralized platform for tracking tasks, deadlin
 ## Apps
 
 ### valta (Team Member App)
+
+<img src="assets/valta-icon.png" alt="valta app icon" width="64" />
 
 The workspace for team members to manage their assigned activities.
 
@@ -31,6 +41,8 @@ The workspace for team members to manage their assigned activities.
 
 
 ### valtaManager (Manager App)
+
+<img src="assets/valta-manager-icon.png" alt="valtaManager app icon" width="64" />
 
 The control center for team leaders to manage teams and activities.
 
