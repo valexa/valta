@@ -29,13 +29,24 @@ struct HelpTab: View {
                     .font(AppFont.headerLarge)
                     .padding(.top, AppSpacing.md)
 
-                HStack {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 260, maximum: 360), spacing: AppSpacing.xl, alignment: .top)],
+                    spacing: AppSpacing.xl
+                ) {
                     LifecycleLegend()
                     PrioritiesLegend()
                     OutcomesLegend()
                 }
+                .padding(.horizontal, AppSpacing.xxl)
+
+                Text("Tip: Click any activity row to inspect its full description and timeline. Right-click for quick actions.")
+                    .font(AppFont.bodySmall)
+                    .foregroundColor(.secondary)
+                    .padding(.top, AppSpacing.base)
+
                 Spacer(minLength: 40)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 }
@@ -49,9 +60,7 @@ struct LifecycleDiagram: View {
             HStack(spacing: AppSpacing.base) {
                 ActorBadge(actor: "Manager", icon: "person.badge.key.fill")
 
-                Button("Create", role: .confirm) {}
-                    .buttonStyle(.glass)
-                    .tint(AppColors.statusTeamMemberPending.opacity(0.25))
+                DiagramActionPill(label: "Create", icon: AppSymbols.plus, color: AppColors.statusTeamMemberPending)
 
                 ActionArrow(label: "creates activity")
 
@@ -64,7 +73,7 @@ struct LifecycleDiagram: View {
             HStack(spacing: AppSpacing.base) {
                 ActorBadge(actor: "Team Member", icon: "person.fill")
 
-                StartButton(action: {})
+                DiagramActionPill(label: "Start", icon: AppSymbols.play, color: AppColors.statusRunning)
 
                 ActionArrow(label: "starts work")
 
@@ -77,7 +86,7 @@ struct LifecycleDiagram: View {
             HStack(spacing: AppSpacing.base) {
                 ActorBadge(actor: "Team Member", icon: "person.fill")
 
-                CompleteButton(action: {})
+                DiagramActionPill(label: "Complete", icon: AppSymbols.checkmark, color: AppColors.statusManagerPending)
 
                 ActionArrow(label: "requests review")
 
@@ -125,6 +134,27 @@ struct LifecycleDiagram: View {
             }
         }
         .padding(AppSpacing.xxl)
+    }
+}
+
+// MARK: - Diagram Action Pill (Non-interactive visual badge)
+
+struct DiagramActionPill: View {
+    let label: String
+    let icon: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: AppSpacing.xxs) {
+            Image(symbol: icon)
+                .font(AppFont.caption)
+            Text(label)
+                .font(AppFont.captionSemibold)
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, AppSpacing.md)
+        .padding(.vertical, AppSpacing.xs)
+        .background(color, in: Capsule())
     }
 }
 
@@ -202,9 +232,7 @@ struct LifecycleLegend: View {
             Text("Activity Statuses")
                 .font(AppFont.bodyPrimary)
 
-            LazyVGrid(columns: [
-                GridItem(.adaptive(minimum: 160, maximum: 220))
-            ], spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
                 LegendItem(
                     color: AppColors.statusTeamMemberPending,
                     icon: AppSymbols.teamMemberPending,
@@ -242,11 +270,11 @@ struct LifecycleLegend: View {
             }
         }
         .padding(AppSpacing.xxl)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppCornerRadius.lg)
-                .fill(Color(NSColor.windowBackgroundColor))
+                .fill(Color(NSColor.controlBackgroundColor))
         )
-        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -258,37 +286,35 @@ struct OutcomesLegend: View {
             Text("Completion Outcomes")
                 .font(AppFont.bodyPrimary)
 
-            LazyVGrid(columns: [
-                GridItem(.adaptive(minimum: 160, maximum: 220))
-            ], spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
                 LegendItem(
                     color: AppColors.outcomeAhead,
                     icon: AppSymbols.outcomeAhead,
                     title: "Ahead",
-                    description: "Completed before deadline"
+                    description: "Completed ≥30 min before deadline"
                 )
 
                 LegendItem(
                     color: AppColors.outcomeJIT,
                     icon: AppSymbols.outcomeJIT,
                     title: "Just In Time",
-                    description: "Completed within 5 min of deadline"
+                    description: "Completed <30 min early to 5 min past deadline (P0 displays red)"
                 )
 
                 LegendItem(
                     color: AppColors.outcomeOverrun,
                     icon: AppSymbols.outcomeOverrun,
                     title: "Overrun",
-                    description: "Completed after deadline"
+                    description: "Completed >5 min after deadline"
                 )
             }
         }
         .padding(AppSpacing.xxl)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppCornerRadius.lg)
-                .fill(Color(NSColor.windowBackgroundColor))
+                .fill(Color(NSColor.controlBackgroundColor))
         )
-        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -300,9 +326,7 @@ struct PrioritiesLegend: View {
             Text("Priority Levels")
                 .font(AppFont.bodyPrimary)
 
-            LazyVGrid(columns: [
-                GridItem(.adaptive(minimum: 160, maximum: 220))
-            ], spacing: 12) {
+            VStack(alignment: .leading, spacing: 12) {
                 LegendItem(
                     color: AppColors.priorityP0,
                     icon: AppSymbols.flagFill,
@@ -333,11 +357,11 @@ struct PrioritiesLegend: View {
             }
         }
         .padding(AppSpacing.xxl)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppCornerRadius.lg)
-                .fill(Color(NSColor.windowBackgroundColor))
+                .fill(Color(NSColor.controlBackgroundColor))
         )
-        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

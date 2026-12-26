@@ -33,7 +33,6 @@ struct valtaManagerApp: App {
             Group {
                 if orchestrator.isFirebaseReady {
                     ContentView()
-                        .focusEffectDisabled()
                         .environment(dataManager)
                         .environment(authService)
                         .environment(notificationService)
@@ -82,6 +81,19 @@ struct valtaManagerApp: App {
         #if os(macOS)
         .windowStyle(.hiddenTitleBar)
         .windowToolbarStyle(.unified)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates...") {
+                    SparkleUpdateManager.shared.checkForUpdates()
+                }
+            }
+            CommandGroup(after: .toolbar) {
+                Button("Refresh Data") {
+                    Task { await dataManager.refresh() }
+                }
+                .keyboardShortcut("r", modifiers: .command)
+            }
+        }
         #endif
     }
 }

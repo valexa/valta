@@ -109,7 +109,7 @@ struct OutcomesTimelineChart: View {
                             AxisValueLabel(format: .dateTime.year().month(.abbreviated))
                         }
                     } else {
-                        AxisMarks(values: .stride(by: .day)) { _ in
+                        AxisMarks(values: .automatic(desiredCount: 7)) { _ in
                             AxisGridLine()
                             AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                         }
@@ -229,9 +229,9 @@ struct ActivityTimelineChart: View {
                     .foregroundStyle(by: .value("Type", point.type.displayName))
                 }
                 .chartForegroundStyleScale([
-                    "Created": Color.purple,
-                    "Started": Color.teal,
-                    "Completed": Color.green
+                    "Created": AppColors.statusTeamMemberPending,
+                    "Started": AppColors.statusRunning,
+                    "Completed": AppColors.statusCompleted
                 ])
                 .chartXAxis {
                     if useMonthlyGrouping {
@@ -240,7 +240,7 @@ struct ActivityTimelineChart: View {
                             AxisValueLabel(format: .dateTime.year().month(.abbreviated))
                         }
                     } else {
-                        AxisMarks(values: .stride(by: .day)) { _ in
+                        AxisMarks(values: .automatic(desiredCount: 7)) { _ in
                             AxisGridLine()
                             AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                         }

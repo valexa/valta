@@ -17,22 +17,38 @@ import FirebaseAuth
 @Observable
 final class ManagerAppState: BaseAppState, ActivityDataProviding {
 
+    // MARK: - Constants
+
+    static let selectedTeamIdKey = "com.valtaManager.selectedTeamId"
+
     // MARK: - UI State
 
     var showingNewActivitySheet: Bool = false
     var selectedActivity: Activity?
+    var selectedTeamId: UUID?
 
     // MARK: - Initialization
 
     override init() {
         super.init()
+        if let saved = UserDefaults.standard.string(forKey: Self.selectedTeamIdKey),
+           let uuid = UUID(uuidString: saved) {
+            selectedTeamId = uuid
+        }
     }
 
     override func onTeamsChanged() {
         super.onTeamsChanged()
 
+        // Restore saved team onboarding if available
+        if !hasCompletedOnboarding,
+           let teamId = selectedTeamId,
+           dataManager.teams.contains(where: { $0.id == teamId }) {
+            hasCompletedOnboarding = true
+        }
+
         // Register manager email for notifications once data is loaded
-        if let team = dataManager.teams.first, let managerEmail = team.managerEmail {
+        if let managerEmail = team.managerEmail {
             Task {
                 await NotificationService.shared.registerMemberEmail(managerEmail)
             }
@@ -43,7 +59,23 @@ final class ManagerAppState: BaseAppState, ActivityDataProviding {
 
     var team: Team {
         _ = dataVersion
+        if let teamId = selectedTeamId,
+           let matched = dataManager.teams.first(where: { $0.id == teamId }) {
+            return matched
+        }
         return dataManager.teams.first ?? Team(name: "Loading...", members: [])
+    }
+
+    func selectTeam(_ team: Team) {
+        selectedTeamId = team.id
+        hasCompletedOnboarding = true
+        UserDefaults.standard.set(team.id.uuidString, forKey: Self.selectedTeamIdKey)
+
+        if let managerEmail = team.managerEmail {
+            Task {
+                await NotificationService.shared.registerMemberEmail(managerEmail)
+            }
+        }
     }
 
     // Protocol provides: activityFilter, activityStats

@@ -20,20 +20,20 @@ struct CheckmarkButton: View {
     }
 
     var button: some View {
-        Button(action: {}) {
+        ZStack {
             if isSelected {
+                Circle()
+                    .fill(Color.accentColor)
                 Image(symbol: AppSymbols.checkmark)
-                    .font(AppFont.bodyStandardSemibold)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.white)
             } else {
-                Rectangle()
-                    .foregroundColor(.clear)
-                    .frame(width: 17, height: 17)
+                Circle()
+                    .stroke(Color.white.opacity(0.25), lineWidth: 1.5)
             }
         }
-        .buttonStyle(.glassProminent)
-        .frame(width: 14, height: 14)
-        .tint(.blue)
-        .disabled(!isSelected)
+        .frame(width: 22, height: 22)
+        .accessibilityHidden(true)
     }
 }
 

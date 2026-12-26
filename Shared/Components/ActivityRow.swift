@@ -24,6 +24,7 @@ struct ActivityRow: View {
     var onComplete: (() -> Void)?
 
     @State private var isHovered = false
+    @State private var showingDetailPopover = false
     private let activityRowTip = ActivityRowTip()
 
     var body: some View {
@@ -80,14 +81,11 @@ struct ActivityRow: View {
                 )
             }
 
-            // Action buttons (visible on hover, only if actions are available)
-            // Animate presence with smooth spring transition
-            if isHovered && hasAvailableActions {
+            // Action buttons (always in view hierarchy for keyboard & VoiceOver accessibility,
+            // with subtle rest opacity and full emphasis on hover — zero layout shift)
+            if hasAvailableActions {
                 actionButtons
-                    .transition(.asymmetric(
-                        insertion: .opacity.combined(with: .scale(scale: 0.92)).animation(AppAnimations.springQuick),
-                        removal: .opacity.animation(.easeOut(duration: AppAnimations.durationQuick))
-                    ))
+                    .opacity(isHovered ? 1.0 : 0.85)
             }
         }
         .padding(.horizontal, AppSpacing.base)
@@ -100,16 +98,34 @@ struct ActivityRow: View {
             RoundedRectangle(cornerRadius: AppCornerRadius.md)
                 .stroke(isHovered ? Color.accentColor.opacity(0.3) : Color.clear, lineWidth: 1)
         )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            showingDetailPopover.toggle()
+        }
+        .popover(isPresented: $showingDetailPopover, arrowEdge: .trailing) {
+            ActivityDetailPopoverView(activity: activity)
+        }
         .onHover { hovering in
-            withAnimation(AppAnimations.springInteractive) {
+            withAnimation(AppAnimations.easeQuick) {
                 isHovered = hovering
             }
         }
         .contextMenu {
+            if activity.status == .teamMemberPending, let onStart = onStart {
+                Button("Start Activity", systemImage: AppSymbols.play, action: onStart)
+                Divider()
+            }
+            if activity.status == .running, let onComplete = onComplete {
+                Button("Request Completion", systemImage: AppSymbols.checkmark, action: onComplete)
+                Divider()
+            }
             ActivityDetailContextMenu(activity: activity)
         }
-        .help(activity.description)
+        .help(activity.description.isEmpty ? "Click for details" : activity.description)
         .popoverTip(activityRowTip, arrowEdge: .bottom)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(activity.priority.shortName), \(activity.name), \(activity.status.rawValue)")
+        .accessibilityHint("Click to view full activity details")
     }
 
     /// Check if there are any actions that can be shown

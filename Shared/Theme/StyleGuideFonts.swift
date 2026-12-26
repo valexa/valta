@@ -38,8 +38,8 @@ enum AppFontSize {
     /// Medium body text, primary content
     static let bodySmall: CGFloat = 12
 
-    /// Captions, small labels
-    static let caption: CGFloat = 10
+    /// Captions, small labels (macOS HIG minimum readable size)
+    static let caption: CGFloat = 11
 }
 
 // MARK: - App Fonts

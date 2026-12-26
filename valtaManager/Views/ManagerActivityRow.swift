@@ -14,6 +14,7 @@ struct ManagerActivityRow: View {
     @Environment(ManagerAppState.self) private var appState
     @State private var isHovered = false
     @State private var showingCompleteSheet = false
+    @State private var showingCancelConfirmation = false
     @State private var isExpanded = false
 
     var body: some View {
@@ -77,8 +78,8 @@ struct ManagerActivityRow: View {
                     }
                 }
 
-                // Actions
-                if isHovered && activity.status != .completed && activity.status != .canceled {
+                // Actions (always in view hierarchy for keyboard & VoiceOver accessibility)
+                if activity.status != .completed && activity.status != .canceled {
                     HStack(spacing: AppSpacing.sm) {
                         if activity.status == .running || activity.status == .managerPending {
                             Button(action: { showingCompleteSheet = true }) {
@@ -88,6 +89,7 @@ struct ManagerActivityRow: View {
                             .buttonStyle(.glass)
                             .foregroundColor(AppColors.success)
                             .help("Complete Activity")
+                            .accessibilityLabel("Complete activity")
                         }
 
                         if activity.status == .running {
@@ -97,17 +99,20 @@ struct ManagerActivityRow: View {
                             }
                             .buttonStyle(.glass)
                             .foregroundColor(AppColors.warning)
-                            .help("Pause Activity")
+                            .help("Reset to Pending")
+                            .accessibilityLabel("Reset activity to pending")
                         }
 
-                        Button(action: { appState.cancelActivity(activity) }) {
+                        Button(action: { showingCancelConfirmation = true }) {
                             Image(symbol: AppSymbols.xmark)
                                 .font(AppFont.bodyStandardSemibold)
                         }
                         .buttonStyle(.glass)
                         .foregroundColor(AppColors.destructive)
                         .help("Cancel Activity")
+                        .accessibilityLabel("Cancel activity")
                     }
+                    .opacity(isHovered ? 1.0 : 0.8)
                 }
             }
             .padding(AppSpacing.xl)
@@ -154,8 +159,23 @@ struct ManagerActivityRow: View {
                 isExpanded.toggle()
             }
         }
+        .contextMenu {
+            ActivityDetailContextMenu(activity: activity)
+        }
         .sheet(isPresented: $showingCompleteSheet) {
             CompleteActivitySheet(activity: activity)
+        }
+        .confirmationDialog(
+            "Cancel \"\(activity.name)\"?",
+            isPresented: $showingCancelConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Cancel Activity", role: .destructive) {
+                appState.cancelActivity(activity)
+            }
+            Button("Keep Activity", role: .cancel) {}
+        } message: {
+            Text("This will mark the activity as canceled and clear its start time.")
         }
     }
 }

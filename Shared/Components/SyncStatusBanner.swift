@@ -18,7 +18,7 @@ struct SyncStatusBanner: View {
         Group {
             switch dataManager.syncState {
             case .failed(let message):
-                label(message, symbol: AppSymbols.syncFailed, color: theme.destructive)
+                failedBanner(message)
             case .saving:
                 label("Saving…", symbol: AppSymbols.syncSaving, color: .secondary)
             case .idle:
@@ -37,6 +37,37 @@ struct SyncStatusBanner: View {
         } message: {
             Text(dataManager.rejectedOperations.map(\.message).joined(separator: "\n\n"))
         }
+    }
+
+    private func failedBanner(_ message: String) -> some View {
+        HStack(spacing: AppSpacing.sm) {
+            Image(symbol: AppSymbols.syncFailed)
+                .font(AppFont.caption)
+                .foregroundColor(theme.destructive)
+
+            Text(message)
+                .font(AppFont.caption)
+                .foregroundColor(theme.destructive)
+                .lineLimit(2)
+                .frame(maxWidth: 320, alignment: .leading)
+
+            Button("Retry") {
+                Task { await dataManager.flush() }
+            }
+            .font(AppFont.captionSemibold)
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        }
+        .padding(.horizontal, AppSpacing.md)
+        .padding(.vertical, AppSpacing.xs)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: AppCornerRadius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppCornerRadius.lg)
+                .stroke(theme.destructive.opacity(0.3), lineWidth: 1)
+        )
+        .padding(AppSpacing.md)
+        .help(message)
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private func label(_ text: String, symbol: String, color: Color) -> some View {

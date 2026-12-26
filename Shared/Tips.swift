@@ -24,7 +24,7 @@ struct ActivityRowTip: Tip {
         Text("Activity Details")
     }
     var message: Text? {
-        Text("Hover for description • Right-click for timeline and duration")
+        Text("Click any row for full description and timeline • Right-click for quick actions")
     }
     var asset: Image? {
         Image(systemName: AppSymbols.infoCircle)

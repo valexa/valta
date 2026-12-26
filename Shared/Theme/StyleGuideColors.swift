@@ -20,19 +20,19 @@ enum AppColors {
 
     /// P0 Critical - Red
     static let priorityP0 = Color(red: 0.9, green: 0.2, blue: 0.3)
-    /// P1 High - Light Gray
-    static let priorityP1 = Color(red: 0.72, green: 0.72, blue: 0.72)
+    /// P1 High - Dark Gray (highest contrast among grayscale priorities)
+    static let priorityP1 = Color(red: 0.26, green: 0.26, blue: 0.30)
     /// P2 Medium - Medium Gray
-    static let priorityP2 = Color(red: 0.55, green: 0.55, blue: 0.55)
-    /// P3 Low - Dark Gray
-    static let priorityP3 = Color(red: 0.35, green: 0.35, blue: 0.35)
+    static let priorityP2 = Color(red: 0.42, green: 0.42, blue: 0.46)
+    /// P3 Low - Lighter Gray (still readable with white badge text)
+    static let priorityP3 = Color(red: 0.54, green: 0.54, blue: 0.58)
 
     // MARK: - Outcome Colors
 
     /// Ahead of schedule - Green
-    static let outcomeAhead = Color(red: 0.2, green: 0.8, blue: 0.4)
-    /// Just in time - Yellow
-    static let outcomeJIT = Color(red: 0.95, green: 0.75, blue: 0.2)
+    static let outcomeAhead = Color(red: 0.16, green: 0.72, blue: 0.36)
+    /// Just in time - Amber (readable in both Light and Dark Mode)
+    static let outcomeJIT = Color(red: 0.85, green: 0.58, blue: 0.08)
     /// Overrun - Red
     static let outcomeOverrun = Color(red: 0.9, green: 0.2, blue: 0.3)
 
@@ -51,8 +51,8 @@ enum AppColors {
 
     // MARK: - Stats Colors
 
-    /// Total/neutral stat - Light gray
-    static let statTotal = Color(red: 0.65, green: 0.65, blue: 0.65)
+    /// Total/neutral stat - Medium-dark gray (high contrast when selected)
+    static let statTotal = Color(red: 0.46, green: 0.46, blue: 0.50)
 
     // MARK: - Action Colors
 

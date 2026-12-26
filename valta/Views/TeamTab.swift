@@ -28,11 +28,12 @@ enum TeamStatsFilter: Equatable {
 
 struct TeamTab: View {
     @Environment(TeamMemberAppState.self) private var appState
+    @Environment(DataManager.self) private var dataManager
     @State private var searchText: String = ""
     @State private var statsFilter: TeamStatsFilter = .running
 
     var filteredActivities: [Activity] {
-        var activities: [Activity]
+        let activities: [Activity]
 
         // Determine base activities based on filter
         switch statsFilter {
@@ -46,15 +47,8 @@ struct TeamTab: View {
             activities = appState.completedActivities.filter { $0.outcome == outcome }
         }
 
-        // Apply search filter
-        if !searchText.isEmpty {
-            activities = activities.filter { activity in
-                activity.name.localizedCaseInsensitiveContains(searchText) ||
-                    activity.assignedMember.name.localizedCaseInsensitiveContains(searchText)
-            }
-        }
-
-        return activities
+        // Apply search filter (matches name, description, and member name)
+        return activities.search(searchText)
     }
 
     var groupedActivities: [(member: TeamMember, activities: [Activity])] {
@@ -67,6 +61,9 @@ struct TeamTab: View {
     }
 
     var emptyStateMessage: String {
+        if !searchText.isEmpty {
+            return "No team activities match \"\(searchText)\""
+        }
         switch statsFilter {
         case .all: return "No activities in your team"
         case .pending: return "No pending activities"
@@ -98,12 +95,20 @@ struct TeamTab: View {
                         }
                     }
                     .padding()
-                    .id(appState.dataVersion)
                 }
             }
         }
         .background(Color(NSColor.controlBackgroundColor))
         .searchable(text: $searchText, placement: .toolbarPrincipal, prompt: "Search activities or members...")
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button(action: { Task { await dataManager.refresh() } }) {
+                    Image(symbol: AppSymbols.syncSaving)
+                }
+                .help("Refresh team activities (⌘R)")
+                .accessibilityLabel("Refresh team activities")
+            }
+        }
     }
 }
 
@@ -168,7 +173,7 @@ struct TeamTabHeader: View {
                     StatButton(
                         icon: AppSymbols.outcomeJIT,
                         value: appState.teamJITCount,
-                        label: "On Time",
+                        label: "Just In Time",
                         color: AppColors.outcomeJIT,
                         isSelected: statsFilter == .outcome(.jit)
                     ) { toggleFilter(.outcome(.jit)) }

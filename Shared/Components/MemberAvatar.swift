@@ -14,18 +14,14 @@ struct MemberAvatar: View {
     var size: CGFloat = 36
 
     var body: some View {
-        Button(action: {}) {
-            Text(member?.initials ?? "?")
-                .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
-                .foregroundColor(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-        }
-        .frame(width: size, height: size)
-        .tint(theme.avatar)
-        .buttonStyle(.glass)
-        .buttonBorderShape(.capsule)
-        .allowsHitTesting(false)
+        Text(member?.initials ?? "?")
+            .font(.system(size: size * 0.36, weight: .semibold, design: .rounded))
+            .foregroundColor(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .frame(width: size, height: size)
+            .background(theme.avatar.gradient, in: Circle())
+            .accessibilityHidden(true)
     }
 
     /// Convenience initializer for member-based avatar

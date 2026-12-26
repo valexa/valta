@@ -30,7 +30,6 @@ struct valtaApp: App {
                     // Team member app only; the manager app is not gated.
                     RequiredUpdateGate {
                         ContentView()
-                            .focusEffectDisabled()
                             .environment(dataManager)
                             .environment(authService)
                             .environment(notificationService)
@@ -85,6 +84,12 @@ struct valtaApp: App {
                 Button("Check for Updates...") {
                     SparkleUpdateManager.shared.checkForUpdates()
                 }
+            }
+            CommandGroup(after: .toolbar) {
+                Button("Refresh Data") {
+                    Task { await dataManager.refresh() }
+                }
+                .keyboardShortcut("r", modifiers: .command)
             }
         }
         #endif

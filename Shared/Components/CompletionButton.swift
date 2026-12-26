@@ -49,7 +49,8 @@ struct StartButton: View {
             .foregroundColor(.white)
         }
         .buttonStyle(.glassProminent)
-        .tint(AppColors.statusRunning.opacity(0.25))
+        .tint(AppColors.statusRunning)
+        .accessibilityLabel("Start activity")
     }
 }
 
@@ -68,7 +69,8 @@ struct CompleteButton: View {
             .foregroundColor(.white)
         }
         .buttonStyle(.glassProminent)
-        .tint(AppColors.statusManagerPending.opacity(0.25))
+        .tint(AppColors.statusManagerPending)
+        .accessibilityLabel("Request completion review")
     }
 }
 
@@ -85,7 +87,7 @@ struct ApproveButton: View {
     }
 }
 
-/// Reject button for manager rejection (blue/running tint - returns to running)
+/// Reject button for manager rejection (destructive red tint - returns to running)
 struct RejectButton: View {
     let action: () -> Void
 
@@ -94,7 +96,7 @@ struct RejectButton: View {
             Text("Reject")
         }
         .buttonStyle(.glass)
-        .tint(AppColors.statusRunning)
+        .tint(AppColors.destructive)
     }
 }
 

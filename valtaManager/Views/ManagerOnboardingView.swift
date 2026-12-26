@@ -69,8 +69,8 @@ struct ManagerOnboardingView: View {
     }
 
     private func finishOnboarding() {
-        guard selectedTeam != nil else { return }
-        appState.hasCompletedOnboarding = true
+        guard let team = selectedTeam else { return }
+        appState.selectTeam(team)
     }
 }
 
@@ -97,11 +97,12 @@ extension ManagerOnboardingView {
             }
 
             // Team List
-            TeamSelectionView(selectedTeam: $selectedTeam)
+            TeamSelectionView(selectedTeam: $selectedTeam, accentColor: AppColors.Manager.primary)
 
             // Continue Button
             Button("Start Managing", systemImage: AppSymbols.arrowRight, action: finishOnboarding)
                 .onboardingButton()
+                .tint(AppColors.Manager.primary)
                 .disabled(selectedTeam == nil)
                 .opacity(selectedTeam == nil ? 0.5 : 1.0)
         }
@@ -121,9 +122,17 @@ extension ManagerOnboardingView {
     }
 
     var background: some View {
-        GeometryReader { geometry in
+        // Deterministic ambient glow positions (avoids random jumps on state updates)
+        let orbs: [(size: CGFloat, center: UnitPoint)] = [
+            (260, UnitPoint(x: 0.20, y: 0.25)),
+            (220, UnitPoint(x: 0.80, y: 0.20)),
+            (280, UnitPoint(x: 0.55, y: 0.80))
+        ]
+
+        return GeometryReader { geometry in
             ZStack {
-                ForEach(0..<3) { _ in
+                ForEach(0..<orbs.count, id: \.self) { index in
+                    let orb = orbs[index]
                     Circle()
                         .fill(
                             LinearGradient(
@@ -135,15 +144,16 @@ extension ManagerOnboardingView {
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: CGFloat.random(in: 100...300))
-                        .offset(
-                            x: CGFloat.random(in: -200...geometry.size.width),
-                            y: CGFloat.random(in: -100...geometry.size.height)
+                        .frame(width: orb.size, height: orb.size)
+                        .position(
+                            x: geometry.size.width * orb.center.x,
+                            y: geometry.size.height * orb.center.y
                         )
                         .blur(radius: 50)
                 }
             }
         }
+        .allowsHitTesting(false)
     }
 }
 

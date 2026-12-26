@@ -38,7 +38,7 @@ struct ProjectionsTab: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 // Warning if not enough data
-                if appState.completedActivities.count < 10 {
+                if appState.completedActivities.count < 50 {
                     DataWarningBanner(completedCount: appState.completedActivities.count)
                 }
 
@@ -174,6 +174,8 @@ struct PerformanceScoreBadge: View {
             RoundedRectangle(cornerRadius: AppCornerRadius.md)
                 .fill(scoreColor.opacity(0.1))
         )
+        .help("Performance score (0–100) weighted by historical Ahead, Just In Time, and Overrun outcomes. 85+ Ahead, 65–84 Just In Time, <65 Overrun.")
+        .accessibilityLabel("Performance score \(Int(score)) out of 100")
     }
 }
 
@@ -185,7 +187,7 @@ struct OverallDistributionChart: View {
     private var chartData: [(outcome: String, count: Int, color: Color)] {
         [
             ("Ahead", summary.aheadCount, AppColors.outcomeAhead),
-            ("JIT", summary.jitCount, AppColors.outcomeJIT),
+            ("Just In Time", summary.jitCount, AppColors.outcomeJIT),
             ("Overrun", summary.overrunCount, AppColors.outcomeOverrun)
         ]
     }
@@ -294,9 +296,9 @@ struct PriorityProjectionCell: View {
 
             // Sample size
             if projection.sampleSize > 0 {
-                Text("n=\(projection.sampleSize)")
-                    .font(.system(size: 9, design: .monospaced))
-                    .foregroundColor(.secondary.opacity(0.5))
+                Text("\(projection.sampleSize) sample\(projection.sampleSize == 1 ? "" : "s")")
+                    .font(AppFont.caption)
+                    .foregroundColor(.secondary)
             }
         }
         .padding(AppSpacing.sm)

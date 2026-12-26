@@ -42,7 +42,9 @@ struct LogTab: View {
                 EmptyStateView(
                     icon: AppSymbols.listBulletClipboard,
                     title: "No Log Entries",
-                    message: filterState.showOnlyMine ? "You haven't had any activity yet" : "No activity log entries match your filter",
+                    message: filterState.hasActiveFilters
+                        ? "No activity log entries match your current filters"
+                        : (filterState.showOnlyMine ? "You haven't had any activity yet" : "No activity log entries yet"),
                     iconColor: .secondary
                 )
             } else {
@@ -53,7 +55,6 @@ struct LogTab: View {
                         }
                     }
                     .padding()
-                    .id(appState.dataVersion)
                 }
             }
         }
@@ -86,8 +87,12 @@ struct LogDateSection: View {
 
             // Entries
             LazyVStack(spacing: 0) {
-                ForEach(entries) { entry in
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                     LogEntryRow(entry: entry)
+                    if index < entries.count - 1 {
+                        Divider()
+                            .padding(.leading, 44)
+                    }
                 }
             }
             .background(Color(NSColor.windowBackgroundColor))
@@ -132,7 +137,7 @@ struct LogEntryRow: View {
             // Timeline indicator
             Image(symbol: actionIcon)
                 .font(AppFont.bodyLarge)
-                .foregroundColor(actionColor.opacity(0.5))
+                .foregroundColor(actionColor)
                 .frame(width: 20)
 
             // Content
@@ -141,7 +146,7 @@ struct LogEntryRow: View {
                 HStack(spacing: AppSpacing.xs) {
                     Text(entry.action.rawValue)
                         .font(AppFont.bodyStandardSemibold)
-                        .foregroundColor(actionColor.opacity(0.5))
+                        .foregroundColor(actionColor)
 
                     Text("by \(entry.performedBy)")
                         .font(AppFont.bodyStandard)

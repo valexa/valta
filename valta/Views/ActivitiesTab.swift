@@ -22,6 +22,7 @@ enum MyActivitiesFilter: Equatable {
 
 struct ActivitiesTab: View {
     @Environment(TeamMemberAppState.self) private var appState
+    @Environment(DataManager.self) private var dataManager
     @State private var searchText: String = ""
     @State private var statsFilter: MyActivitiesFilter?
 
@@ -44,16 +45,13 @@ struct ActivitiesTab: View {
             activities = appState.myActivities
         }
 
-        if searchText.isEmpty {
-            return activities
-        }
-
-        return activities.filter { activity in
-            activity.name.localizedCaseInsensitiveContains(searchText)
-        }
+        return activities.search(searchText)
     }
 
     var emptyStateMessage: String {
+        if !searchText.isEmpty {
+            return "No activities match \"\(searchText)\""
+        }
         if let filter = statsFilter {
             switch filter {
             case .all: return "You don't have any activities assigned yet"
@@ -89,7 +87,6 @@ struct ActivitiesTab: View {
                         }
                     }
                     .padding()
-                    .id(appState.dataVersion)
                 }
             } else {
                 // Default view - show grouped sections
@@ -130,14 +127,31 @@ struct ActivitiesTab: View {
                                 style: .completed
                             )
                         }
+
+                        // Canceled activities (keeps All stat count aligned with visible sections)
+                        if !appState.myActivities.canceled.isEmpty {
+                            ActivitySection(
+                                title: "Canceled",
+                                activities: appState.myActivities.canceled,
+                                style: .canceled
+                            )
+                        }
                     }
                     .padding()
-                    .id(appState.dataVersion)
                 }
             }
         }
         .background(Color(NSColor.controlBackgroundColor))
         .searchable(text: $searchText, placement: .toolbarPrincipal, prompt: "Search activities...")
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button(action: { Task { await dataManager.refresh() } }) {
+                    Image(symbol: AppSymbols.syncSaving)
+                }
+                .help("Refresh activities (⌘R)")
+                .accessibilityLabel("Refresh activities")
+            }
+        }
         .task {
             #if os(iOS) || os(macOS) || os(visionOS)
             try? Tips.configure([
@@ -154,7 +168,8 @@ struct ActivitiesTab: View {
         case .teamMemberPending: return .pending
         case .running: return .running
         case .managerPending: return .awaitingApproval
-        case .completed, .canceled: return .completed
+        case .completed: return .completed
+        case .canceled: return .canceled
         }
     }
 }
@@ -226,7 +241,7 @@ struct ActivitiesHeader: View {
                     StatButton(
                         icon: AppSymbols.outcomeJIT,
                         value: appState.myActivities.completedJIT.count,
-                        label: "On Time",
+                        label: "Just In Time",
                         color: AppColors.outcomeJIT,
                         isSelected: statsFilter == .outcome(.jit)
                     ) { toggleFilter(.outcome(.jit)) }
@@ -281,14 +296,15 @@ struct ActivitiesHeader: View {
 // MARK: - Activity Section
 
 enum ActivitySectionStyle {
-    case pending, running, awaitingApproval, completed
+    case pending, running, awaitingApproval, completed, canceled
 
     var headerColor: Color {
         switch self {
         case .pending: return AppColors.statusTeamMemberPending
         case .running: return AppColors.statusRunning
-        case .awaitingApproval: return AppColors.statusManagerPending  // Manager pending - red
+        case .awaitingApproval: return AppColors.statusManagerPending
         case .completed: return AppColors.statusCompleted
+        case .canceled: return AppColors.statusCanceled
         }
     }
 }
@@ -331,6 +347,16 @@ struct ActivityRowWithSheet: View {
     @Environment(TeamMemberAppState.self) private var appState
 
     @State private var showingCompletionAlert = false
+    @State private var remainingWaitSeconds: Int = 0
+
+    private var formattedRemainingWait: String {
+        let minutes = remainingWaitSeconds / 60
+        let seconds = remainingWaitSeconds % 60
+        if minutes > 0 {
+            return "\(minutes)m \(seconds)s"
+        }
+        return "\(seconds)s"
+    }
 
     var body: some View {
         ActivityRow(
@@ -339,17 +365,21 @@ struct ActivityRowWithSheet: View {
             isHighlighted: false,
             onStart: style == .pending ? { withAnimation(AppAnimations.springAction) { appState.startActivity(activity) } } : nil,
             onComplete: style == .running ? {
-                if let startedAt = activity.startedAt, Date().timeIntervalSince(startedAt) < 300 {
-                    showingCompletionAlert = true
-                } else {
-                    withAnimation(AppAnimations.springAction) { appState.requestReview(activity) }
+                if let startedAt = activity.startedAt {
+                    let elapsed = Date().timeIntervalSince(startedAt)
+                    if elapsed < 300 {
+                        remainingWaitSeconds = max(1, Int(ceil(300 - elapsed)))
+                        showingCompletionAlert = true
+                        return
+                    }
                 }
+                withAnimation(AppAnimations.springAction) { appState.requestReview(activity) }
             } : nil
         )
-        .alert("Cannot Complete Activity", isPresented: $showingCompletionAlert) {
+        .alert("Cannot Complete Yet", isPresented: $showingCompletionAlert) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text("You cannot complete an activity unless 5 minutes have passed since you started it.")
+            Text("Activities require at least 5 minutes of work before completion. You can submit this activity in \(formattedRemainingWait).")
         }
     }
 }

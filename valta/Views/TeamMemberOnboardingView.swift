@@ -24,6 +24,7 @@ struct TeamMemberOnboardingView: View {
     @State private var currentStep: OnboardingStep = .selectTeam
     @State private var loggedInEmails: Set<String> = []
     @State private var state: ViewState
+    @State private var showingConfirmIdentity = false
 
     private let disableAutoState: Bool
 
@@ -95,10 +96,16 @@ struct TeamMemberOnboardingView: View {
                 currentStep = .selectMember
             }
         case .selectMember:
-            if let member = selectedMember {
-                withAnimation(AppAnimations.springSlow) {
-                    appState.selectMember(member)
-                }
+            if selectedMember != nil {
+                showingConfirmIdentity = true
+            }
+        }
+    }
+
+    private func confirmMemberSelection() {
+        if let member = selectedMember {
+            withAnimation(AppAnimations.springSlow) {
+                appState.selectMember(member)
             }
         }
     }
@@ -156,11 +163,23 @@ extension TeamMemberOnboardingView {
                     .foregroundColor(.white)
                 }
                 .onboardingButton()
-                .tint(.primary)
+                .tint(AppColors.TeamMember.primary)
                 .disabled(!canContinue)
             }
         }
         .padding(AppSpacing.huge)
+        .confirmationDialog(
+            "Continue as \(selectedMember?.name ?? "")?",
+            isPresented: $showingConfirmIdentity,
+            titleVisibility: .visible
+        ) {
+            Button("Confirm") {
+                confirmMemberSelection()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This links your device to \(selectedMember?.name ?? "this member") for activity tracking and notifications.")
+        }
     }
 
     @ViewBuilder
@@ -176,10 +195,19 @@ extension TeamMemberOnboardingView {
     }
 
     var background: some View {
-        // Animated background elements
-        GeometryReader { geometry in
+        // Deterministic ambient glow positions (avoids random jumps on state updates)
+        let orbs: [(size: CGFloat, center: UnitPoint)] = [
+            (220, UnitPoint(x: 0.15, y: 0.20)),
+            (180, UnitPoint(x: 0.80, y: 0.15)),
+            (240, UnitPoint(x: 0.50, y: 0.75)),
+            (160, UnitPoint(x: 0.20, y: 0.85)),
+            (200, UnitPoint(x: 0.85, y: 0.65))
+        ]
+
+        return GeometryReader { geometry in
             ZStack {
-                ForEach(0..<5) { _ in
+                ForEach(0..<orbs.count, id: \.self) { index in
+                    let orb = orbs[index]
                     Circle()
                         .fill(
                             LinearGradient(
@@ -191,15 +219,16 @@ extension TeamMemberOnboardingView {
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: CGFloat.random(in: 100...250))
-                        .offset(
-                            x: CGFloat.random(in: -200...geometry.size.width),
-                            y: CGFloat.random(in: -100...geometry.size.height)
+                        .frame(width: orb.size, height: orb.size)
+                        .position(
+                            x: geometry.size.width * orb.center.x,
+                            y: geometry.size.height * orb.center.y
                         )
                         .blur(radius: 50)
                 }
             }
         }
+        .allowsHitTesting(false)
     }
 }
 
@@ -214,20 +243,24 @@ struct MemberSelectionView: View {
         VStack(spacing: AppSpacing.xl) {
             Text("Team: \(team.name)")
                 .font(AppFont.bodyPrimaryMedium)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(.white.opacity(0.7))
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 200))], spacing: 20) {
-                ForEach(team.members) { member in
-                    let isLoggedIn = loggedInEmails.contains(member.email)
-                    MemberSelectionCard(
-                        member: member,
-                        isSelected: selectedMember?.id == member.id,
-                        isDisabled: isLoggedIn
-                    ) { selectedMember = member }
+            ScrollView(.vertical, showsIndicators: true) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], spacing: 20) {
+                    ForEach(team.members) { member in
+                        let isLoggedIn = loggedInEmails.contains(member.email)
+                        MemberSelectionCard(
+                            member: member,
+                            isSelected: selectedMember?.id == member.id,
+                            isDisabled: isLoggedIn
+                        ) { selectedMember = member }
+                    }
                 }
+                .padding(.vertical, AppSpacing.xs)
+                .frame(maxWidth: 720)
             }
-            .frame(maxWidth: 600)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

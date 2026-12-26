@@ -11,6 +11,7 @@ import SwiftUI
 
 struct RequestsTab: View {
     @Environment(ManagerAppState.self) private var appState
+    @State private var showingApproveAllConfirmation = false
 
     var body: some View {
         // Content
@@ -26,7 +27,6 @@ struct RequestsTab: View {
                     }
                     .padding()
                     .animation(AppAnimations.springAction, value: appState.managerPendingActivities.map(\.id))
-                    .id(appState.dataVersion)
                 }
             }
         }
@@ -37,12 +37,24 @@ struct RequestsTab: View {
             ToolbarItem {
                 if !appState.managerPendingActivities.isEmpty {
                     ApproveAllButton {
-                        withAnimation(AppAnimations.springAction) {
-                            approveAll()
-                        }
+                        showingApproveAllConfirmation = true
                     }
                 }
             }
+        }
+        .confirmationDialog(
+            "Approve all \(appState.managerPendingActivities.count) completion requests?",
+            isPresented: $showingApproveAllConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Approve All") {
+                withAnimation(AppAnimations.springAction) {
+                    approveAll()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("All pending activities will be marked as completed.")
         }
     }
 
@@ -61,6 +73,7 @@ struct RequestCard: View {
     @Environment(\.theme) private var theme
 
     @State private var isHovered = false
+    @State private var isDescriptionExpanded = false
 
     var body: some View {
         let outcome = activity.calculateOutcome()
@@ -87,7 +100,7 @@ struct RequestCard: View {
                     }
 
                     // Activity details
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: AppSpacing.xs) {
                         HStack(spacing: AppSpacing.sm) {
                             PriorityBadge(priority: activity.priority)
 
@@ -98,12 +111,18 @@ struct RequestCard: View {
                         Text(activity.description)
                             .font(AppFont.bodyStandard)
                             .foregroundColor(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(isDescriptionExpanded ? nil : 2)
                     }
-
+                    .padding(AppSpacing.md)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(NSColor.windowBackgroundColor))
                     .cornerRadius(AppCornerRadius.md)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation(AppAnimations.easeStandard) {
+                            isDescriptionExpanded.toggle()
+                        }
+                    }
 
                     // Outcome details
                     HStack(spacing: AppSpacing.sm) {

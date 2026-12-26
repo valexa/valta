@@ -35,7 +35,7 @@ struct StatButton: View {
 
                     Text(label)
                         .font(AppFont.caption)
-                        .foregroundColor(isSelected ? .white.opacity(0.8) : .secondary)
+                        .foregroundColor(isSelected ? .white.opacity(0.9) : .secondary)
                         .lineLimit(1)
                 }
             }
@@ -51,6 +51,8 @@ struct StatButton: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("\(label), \(value)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

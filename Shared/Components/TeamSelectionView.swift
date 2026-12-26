@@ -13,8 +13,9 @@ import SwiftUI
 struct TeamSelectionView: View {
     @Environment(DataManager.self) private var dataManager
     @Binding var selectedTeam: Team?
+    var accentColor: Color = AppColors.TeamMember.primary
 
-    private let columns = [GridItem(.adaptive(minimum: 200, maximum: 300), spacing: 20)]
+    private let columns = [GridItem(.adaptive(minimum: 220, maximum: 300), spacing: 20)]
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: true) {
@@ -22,7 +23,8 @@ struct TeamSelectionView: View {
                 ForEach(dataManager.teams) { team in
                     TeamCard(
                         team: team,
-                        isSelected: selectedTeam?.id == team.id
+                        isSelected: selectedTeam?.id == team.id,
+                        accentColor: accentColor
                     ) {
                         withAnimation(AppAnimations.springInteractive) {
                             selectedTeam = team

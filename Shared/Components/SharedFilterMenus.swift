@@ -17,22 +17,18 @@ struct StatusFilterMenu: View {
 
     var body: some View {
         Menu {
-            Button("All Statuses") {
-                selection = nil
-            }
+            Picker("Status", selection: $selection) {
+                Text("All Statuses").tag(ActivityStatus?.none)
 
-            Divider()
+                Divider()
 
-            ForEach(ActivityStatus.allCases, id: \.self) { status in
-                Button(action: {
-                    selection = status
-                }) {
-                    HStack {
-                        Image(symbol: status.icon)
-                        Text(status.rawValue)
-                    }
+                ForEach(ActivityStatus.allCases, id: \.self) { status in
+                    Label(status.rawValue, systemImage: status.icon)
+                        .tag(ActivityStatus?.some(status))
                 }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
         } label: {
             HStack(spacing: AppSpacing.xxs) {
                 Image(symbol: AppSymbols.filter)
@@ -42,7 +38,9 @@ struct StatusFilterMenu: View {
                 Image(symbol: AppSymbols.chevronDown)
                     .font(.caption2)
             }
+            .foregroundColor(selection != nil ? .accentColor : .primary)
         }
+        .accessibilityLabel("Filter by status: \(selection?.rawValue ?? "All")")
     }
 }
 
@@ -53,20 +51,18 @@ struct PriorityFilterMenu: View {
 
     var body: some View {
         Menu {
-            Button("All Priorities") {
-                selection = nil
-            }
+            Picker("Priority", selection: $selection) {
+                Text("All Priorities").tag(ActivityPriority?.none)
 
-            Divider()
+                Divider()
 
-            ForEach(ActivityPriority.allCases, id: \.self) { priority in
-                Button(action: { selection = priority }) {
-                    HStack {
-                        Image(symbol: priority.icon)
-                        Text(priority.displayName)
-                    }
+                ForEach(ActivityPriority.allCases, id: \.self) { priority in
+                    Label(priority.displayName, systemImage: priority.icon)
+                        .tag(ActivityPriority?.some(priority))
                 }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
         } label: {
             HStack(spacing: AppSpacing.xxs) {
                 Image(symbol: AppSymbols.flagBadge)
@@ -74,7 +70,9 @@ struct PriorityFilterMenu: View {
                 Image(symbol: AppSymbols.chevronDown)
                     .font(.caption2)
             }
+            .foregroundColor(selection != nil ? .accentColor : .primary)
         }
+        .accessibilityLabel("Filter by priority: \(selection?.displayName ?? "All")")
     }
 }
 
@@ -85,21 +83,18 @@ struct OutcomeFilterMenu: View {
 
     var body: some View {
         Menu {
-            Button("All Outcomes") {
-                selection = nil
-            }
+            Picker("Outcome", selection: $selection) {
+                Text("All Outcomes").tag(ActivityOutcome?.none)
 
-            Divider()
+                Divider()
 
-            ForEach(ActivityOutcome.allCases, id: \.self) { outcome in
-                Button(action: { selection = outcome }) {
-                    HStack {
-                        Image(symbol: outcome.icon)
-                            .foregroundColor(outcome.color)
-                        Text(outcome.rawValue)
-                    }
+                ForEach(ActivityOutcome.allCases, id: \.self) { outcome in
+                    Label(outcome.rawValue, systemImage: outcome.icon)
+                        .tag(ActivityOutcome?.some(outcome))
                 }
             }
+            .pickerStyle(.inline)
+            .labelsHidden()
         } label: {
             HStack(spacing: AppSpacing.xxs) {
                 Image(symbol: AppSymbols.outcome)
@@ -107,7 +102,9 @@ struct OutcomeFilterMenu: View {
                 Image(symbol: AppSymbols.chevronDown)
                     .font(.caption2)
             }
+            .foregroundColor(selection != nil ? .accentColor : .primary)
         }
+        .accessibilityLabel("Filter by outcome: \(selection?.rawValue ?? "All")")
     }
 }
 
@@ -129,12 +126,13 @@ struct SharedFilterBar: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
-            Picker("", selection: $filterState.showOnlyMine) {
+            Picker("Scope", selection: $filterState.showOnlyMine) {
                 Text("All").tag(false)
                 Text("Mine").tag(true)
             }
             .pickerStyle(.segmented)
             .frame(width: 100)
+            .accessibilityLabel("Filter scope")
         }
 
         ToolbarItem(placement: .automatic) {
@@ -159,6 +157,8 @@ struct SharedFilterBar: ToolbarContent {
                     Image(symbol: AppSymbols.xmarkCircleFill)
                         .foregroundColor(.secondary)
                 }
+                .help("Clear all filters")
+                .accessibilityLabel("Clear all filters")
             } else {
                 Spacer()
             }

@@ -10,6 +10,7 @@ import SwiftUI
 
 struct TimelineTab: View {
     @Environment(TeamMemberAppState.self) private var appState
+    @Environment(\.theme) private var theme
     @State private var filterState = ActivityFilterState()
 
     private var weeklyData: [(week: Date, active: [MemberActivityCount], inactive: [MemberActivityCount])] {
@@ -36,7 +37,7 @@ struct TimelineTab: View {
                     active.append(MemberActivityCount(
                         member: member,
                         count: memberActivities.count,
-                        activities: memberActivities.map { (title: $0.name, color: $0.outcome?.color ?? .blue) }
+                        activities: memberActivities.map { (title: $0.name, color: $0.displayColor(using: theme)) }
                     ))
                 } else {
                     inactive.append(MemberActivityCount(member: member, count: 0, activities: []))
@@ -49,34 +50,67 @@ struct TimelineTab: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ScrollView(.horizontal, showsIndicators: true) {
-                ZStack(alignment: .center) {
-                    // Continuous Central Axis
-                    RoundedRectangle(cornerRadius: 2.5)
-                        .fill(Color.secondary.opacity(0.15))
-                        .frame(height: 5)
-                        .frame(maxWidth: .infinity)
+            ZStack(alignment: .leading) {
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: true) {
+                        ZStack(alignment: .center) {
+                            // Continuous Central Axis
+                            RoundedRectangle(cornerRadius: 2.5)
+                                .fill(Color.secondary.opacity(0.15))
+                                .frame(height: 5)
+                                .frame(maxWidth: .infinity)
 
-                    HStack(alignment: .center, spacing: 0) {
-                        if weeklyData.isEmpty {
-                            EmptyStateView(
-                                icon: AppSymbols.calendar,
-                                title: "No Activity Data",
-                                message: "Assign activities to see them in the timeline."
-                            )
-                            .frame(width: 800)
-                        } else {
-                            ForEach(weeklyData, id: \.week) { weekData in
-                                WeeklySection(
-                                    week: weekData.week,
-                                    active: weekData.active,
-                                    inactive: weekData.inactive
-                                )
+                            HStack(alignment: .center, spacing: 0) {
+                                if weeklyData.isEmpty {
+                                    EmptyStateView(
+                                        icon: AppSymbols.calendar,
+                                        title: "No Activity Data",
+                                        message: filterState.hasActiveFilters
+                                            ? "No activities match your current filters."
+                                            : "Activities will appear here once assigned to your team."
+                                    )
+                                    .frame(width: max(geometry.size.width, 600))
+                                } else {
+                                    ForEach(weeklyData, id: \.week) { weekData in
+                                        WeeklySection(
+                                            week: weekData.week,
+                                            active: weekData.active,
+                                            inactive: weekData.inactive
+                                        )
+                                        .id(weekData.week)
+                                    }
+                                }
                             }
+                        }
+                        .frame(minWidth: geometry.size.width)
+                    }
+                    .onAppear {
+                        if let latestWeek = weeklyData.last?.week {
+                            proxy.scrollTo(latestWeek, anchor: .trailing)
                         }
                     }
                 }
-                .frame(minWidth: geometry.size.width)
+
+                // Axis legend labels for Active (top) vs Inactive (bottom)
+                if !weeklyData.isEmpty {
+                    VStack {
+                        Text("Active")
+                            .font(AppFont.captionSemibold)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, AppSpacing.sm)
+                            .padding(.vertical, AppSpacing.xxs)
+                            .background(.regularMaterial, in: Capsule())
+                        Spacer()
+                        Text("Inactive")
+                            .font(AppFont.captionSemibold)
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, AppSpacing.sm)
+                            .padding(.vertical, AppSpacing.xxs)
+                            .background(.regularMaterial, in: Capsule())
+                    }
+                    .padding(AppSpacing.base)
+                    .allowsHitTesting(false)
+                }
             }
         }
         .searchable(text: $filterState.searchText, placement: .toolbarPrincipal, prompt: "Search timeline...")
@@ -110,13 +144,11 @@ struct WeeklySection: View {
             // Date Label (Overlaying the background line)
             ZStack {
                 Text(week.formatted(.dateTime.day().month(.abbreviated)))
-                    .font(AppFont.caption)
-                    .foregroundColor(.secondary)
+                    .font(AppFont.captionSemibold)
+                    .foregroundColor(.primary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.secondary.opacity(0.5))
-                    .clipShape(Capsule())
-                    .glassEffect()
+                    .background(.regularMaterial, in: Capsule())
             }
             .padding(.vertical)
             .frame(width: 140)
@@ -170,20 +202,26 @@ struct MemberBubble: View {
                     Text(member.name)
                         .font(.headline)
                     Divider()
-                    ForEach(0..<activities.count, id: \.self) { index in
-                        let activity = activities[index]
-                        HStack(alignment: .top, spacing: 8) {
-                            Circle()
-                                .fill(activity.color)
-                                .frame(width: 8, height: 8)
-                                .offset(y: 4)
-                            Text(activity.title)
-                                .font(.subheadline)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(0..<activities.count, id: \.self) { index in
+                                let activity = activities[index]
+                                HStack(alignment: .top, spacing: 8) {
+                                    Circle()
+                                        .fill(activity.color)
+                                        .frame(width: 8, height: 8)
+                                        .offset(y: 4)
+                                    Text(activity.title)
+                                        .font(.subheadline)
+                                }
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .frame(maxHeight: 280)
                 }
                 .padding()
-                .frame(minWidth: 200, maxWidth: 300)
+                .frame(minWidth: 220, maxWidth: 320)
             }
         }
         .help(isActive ? "\(member.name): \(memberTotal) activities" : "\(member.name): No activities")

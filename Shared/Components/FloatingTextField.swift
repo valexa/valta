@@ -53,22 +53,36 @@ struct FloatingTextField: View {
                 // Floating label
                 Text(title)
                     .font(isFloating ? .caption : .body)
-                    .foregroundColor(isFocused ? .accentColor : .secondary)
+                    .foregroundColor(!error.isEmpty ? .red : (isFocused ? .accentColor : .secondary))
                     .padding(.leading, AppSpacing.base)
-                    .padding(.top, isFloating ? AppSpacing.sm : (isMultiline ? AppSpacing.xl : AppSpacing.xxl))
+                    .padding(.top, isFloating ? AppSpacing.xs : (isMultiline ? AppSpacing.lg : AppSpacing.base))
                     .animation(AppAnimations.easeQuick, value: isFloating)
+                    .allowsHitTesting(false)
 
-                // Text input
-                TextEditor(text: $text)
-                    .font(.body)
-                    .padding(.horizontal, AppSpacing.sm)
-                    .padding(.top, AppSpacing.xxxl)
-                    .padding(.bottom, AppSpacing.sm)
-                    .scrollContentBackground(.hidden)
-                    .background(Color.clear)
-                    .focused($isFocused)
-                    .autocorrectionDisabled(false)
-                    .lineLimit(isMultiline ? nil : 1)
+                // Text input: native TextField for single-line (supports Tab & Return),
+                // TextEditor for multiline descriptions.
+                if isMultiline {
+                    TextEditor(text: $text)
+                        .font(.body)
+                        .padding(.horizontal, AppSpacing.sm)
+                        .padding(.top, AppSpacing.xxl)
+                        .padding(.bottom, AppSpacing.sm)
+                        .scrollContentBackground(.hidden)
+                        .background(Color.clear)
+                        .focused($isFocused)
+                        .autocorrectionDisabled(false)
+                        .accessibilityLabel(title)
+                } else {
+                    TextField("", text: $text)
+                        .textFieldStyle(.plain)
+                        .font(.body)
+                        .padding(.horizontal, AppSpacing.base)
+                        .padding(.top, AppSpacing.xl)
+                        .padding(.bottom, AppSpacing.sm)
+                        .focused($isFocused)
+                        .autocorrectionDisabled(false)
+                        .accessibilityLabel(title)
+                }
             }
             .frame(minHeight: isMultiline ? max(minHeight, 80) : minHeight)
             .onTapGesture {

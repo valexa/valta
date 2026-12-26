@@ -20,6 +20,10 @@ struct NewActivitySheet: View {
     @State private var priority: ActivityPriority = .p2
     @State private var deadline: Date = Date().addingTimeInterval(3600 * 4) // 4 hours from now
 
+    init(initialMember: TeamMember? = nil) {
+        _selectedMember = State(wrappedValue: initialMember)
+    }
+
     private let maxNameLength = 200
     private let maxDescriptionLength = 500
 
@@ -31,18 +35,28 @@ struct NewActivitySheet: View {
         description.count > maxDescriptionLength ? "Maximum \(maxDescriptionLength) characters (\(description.count)/\(maxDescriptionLength))" : ""
     }
 
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var trimmedDescription: String {
+        description.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var isValid: Bool {
-        !name.isEmpty && !description.isEmpty && selectedMember != nil && nameError.isEmpty && descriptionError.isEmpty
+        !trimmedName.isEmpty && !trimmedDescription.isEmpty && selectedMember != nil && nameError.isEmpty && descriptionError.isEmpty
     }
 
     var body: some View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Button("Cancel", role: .destructive) {
+                Button("Cancel", role: .cancel) {
                     dismiss()
                 }
                 .buttonStyle(.glass)
+                .keyboardShortcut(.cancelAction)
+
                 Spacer()
 
                 Text("New Activity")
@@ -53,8 +67,9 @@ struct NewActivitySheet: View {
                 Button("Create", role: .confirm) {
                     createActivity()
                 }
-                .buttonStyle(.glass)
-                .tint(AppColors.statusTeamMemberPending.opacity(0.25))
+                .buttonStyle(.glassProminent)
+                .tint(AppColors.Manager.primary)
+                .keyboardShortcut(.return, modifiers: .command)
                 .disabled(!isValid)
             }
             .padding()
@@ -99,10 +114,11 @@ struct NewActivitySheet: View {
                         .foregroundColor(.secondary)
 
                     NotificationPreview(
-                        activityName: name,
+                        activityName: trimmedName,
                         priority: priority,
                         deadline: deadline,
-                        memberName: selectedMember?.name ?? ""
+                        memberName: selectedMember?.name ?? "",
+                        managerName: appState.team.managerEmail ?? "Your manager"
                     )
                 }
                 .padding()
@@ -116,8 +132,8 @@ struct NewActivitySheet: View {
         guard let member = selectedMember else { return }
 
         let activity = Activity(
-            name: name,
-            description: description,
+            name: trimmedName,
+            description: trimmedDescription,
             assignedMember: member,
             priority: priority,
             status: .teamMemberPending,
@@ -147,7 +163,7 @@ struct NewActivitySheet: View {
                 QuickDeadlineButton(label: "1d") { deadline = Date().addingTimeInterval(86400) }
                 QuickDeadlineButton(label: "3d") { deadline = Date().addingTimeInterval(86400 * 3) }
                 QuickDeadlineButton(label: "1w") { deadline = Date().addingTimeInterval(86400 * 7) }
-                QuickDeadlineButton(label: "1m") { deadline = Date().addingTimeInterval(86400 * 30) }
+                QuickDeadlineButton(label: "1mo") { deadline = Date().addingTimeInterval(86400 * 30) }
             }
         }
     }
@@ -165,17 +181,38 @@ struct NewActivitySheet: View {
                 }
             }
         } label: {
-            HStack {
+            HStack(spacing: AppSpacing.sm) {
                 if let member = selectedMember {
-                    MemberAvatarColored(member: member, size: theme.avatarSize)
-                } else {
-                    Text("Team member")
+                    MemberAvatarColored(member: member, size: 32)
+                    Text(member.name)
+                        .font(AppFont.bodyPrimary)
                         .foregroundColor(.primary)
-                        .font(.title3)
+                } else {
+                    Image(symbol: AppSymbols.tabPerson)
+                        .foregroundColor(.secondary)
+                    Text("Select Team Member")
+                        .font(AppFont.bodyStandardMedium)
+                        .foregroundColor(.secondary)
                 }
+                Spacer()
+                Image(symbol: AppSymbols.chevronDown)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
+            .padding(.horizontal, AppSpacing.base)
+            .padding(.vertical, AppSpacing.sm)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: AppCornerRadius.md)
+                    .fill(Color(NSColor.textBackgroundColor))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: AppCornerRadius.md)
+                            .stroke(Color(NSColor.separatorColor), lineWidth: 1)
+                    )
+            )
         }
         .menuStyle(.borderlessButton)
+        .accessibilityLabel("Assign team member: \(selectedMember?.name ?? "None selected")")
     }
 }
 
@@ -245,6 +282,7 @@ struct NotificationPreview: View {
     let priority: ActivityPriority
     let deadline: Date
     let memberName: String
+    var managerName: String = "Your manager"
 
     private var priorityPrefix: String {
         priority == .p0 ? "🔻P0🔻" : ""
@@ -260,7 +298,7 @@ struct NotificationPreview: View {
                 Text("Notification to \(memberName)")
                     .font(AppFont.bodyStandardSemibold)
 
-                Text("\(priorityPrefix)\(Date().formatted(date: .abbreviated, time: .shortened)) - [Manager name] has assigned you a new activity with deadline \(deadline.formatted(date: .abbreviated, time: .shortened)): \(activityName).")
+                Text("\(priorityPrefix)\(Date().formatted(date: .abbreviated, time: .shortened)) - \(managerName) has assigned you a new activity with deadline \(deadline.formatted(date: .abbreviated, time: .shortened)): \(activityName).")
                     .font(AppFont.caption)
                     .foregroundColor(.secondary)
                     .lineLimit(3)

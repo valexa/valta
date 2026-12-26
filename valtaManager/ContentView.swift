@@ -92,6 +92,10 @@ struct MainTabView: View {
                 ProjectionsTab()
             }
 
+            Tab("Help", systemImage: AppSymbols.booksVertical) {
+                HelpTab()
+            }
+
             TabSection("Team Members") {
                 ForEach(appState.team.members) { member in
                     Tab(member.name, systemImage: AppSymbols.tabPerson) {
